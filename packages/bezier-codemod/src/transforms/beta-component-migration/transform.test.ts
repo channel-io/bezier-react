@@ -265,18 +265,70 @@ describe('beta component migration', () => {
     expect(diagnostics).toHaveLength(0)
   })
 
-  it('preserves the legacy ProgressBar default width', () => {
-    const { code, changes } = migrate(`
+  it('reports root ProgressBar width and the legacy 36px default', () => {
+    const { code, changes, diagnostics } = migrate(`
       import { ProgressBar } from '@channel.io/bezier-react'
-      export const Example = () => <ProgressBar value={0.5} />
+      export const Example = () => (
+        <>
+          <ProgressBar value={0.5} />
+          <ProgressBar value={0.5} width="100%" />
+        </>
+      )
     `)
 
-    expect(code).toContain('<ProgressBar value={0.5} width={36} />')
+    expect(code).toContain('<ProgressBar value={0.5} />')
+    expect(code).toContain('<ProgressBar value={0.5} width="100%" />')
     expect(changes).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ code: 'default-preserved' }),
         expect.objectContaining({ code: 'import-moved' }),
       ])
     )
+    expect(diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'manual-component-migration',
+        component: 'ProgressBar',
+        message: expect.stringContaining('36px'),
+      }),
+      expect.objectContaining({
+        code: 'manual-prop-migration',
+        component: 'ProgressBar',
+        message: expect.stringContaining('removes width'),
+      }),
+    ])
+  })
+
+  it('reports width on beta ProgressBar but not a beta bar without width', () => {
+    const { diagnostics } = migrate(`
+      import { ProgressBar } from '@channel.io/bezier-react/beta'
+      export const Example = () => (
+        <>
+          <ProgressBar value={0.5} />
+          <ProgressBar value={0.5} width={48} />
+        </>
+      )
+    `)
+
+    expect(diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'manual-prop-migration',
+        component: 'ProgressBar',
+        message: expect.stringContaining('removes width'),
+      }),
+    ])
+  })
+
+  it('reports root ProgressBar props from a spread for width review', () => {
+    const { diagnostics } = migrate(`
+      import { ProgressBar } from '@channel.io/bezier-react'
+      export const Example = (props) => <ProgressBar {...props} />
+    `)
+
+    expect(diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'manual-component-migration',
+        component: 'ProgressBar',
+        message: expect.stringContaining('spread'),
+      }),
+    ])
   })
 })

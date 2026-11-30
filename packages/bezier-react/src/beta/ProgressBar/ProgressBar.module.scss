@@ -1,12 +1,8 @@
 .ProgressBar {
   overflow: hidden;
-
-  width: var(--b-beta-progress-bar-width);
-
+  width: 100%;
   background-color: var(--color-fill-neutral-heavy);
   border-radius: var(--radius-3);
-
-  transition: width var(--motion-transition-fast);
 
   &:where(.size-s) {
     height: 4px;

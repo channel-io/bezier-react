@@ -13,7 +13,6 @@ export interface MigrationDiagnostic {
 
 export type MigrationChangeCode =
   | 'anchor-normalized'
-  | 'default-preserved'
   | 'form-converted'
   | 'import-moved'
   | 'legacy-enum-converted'

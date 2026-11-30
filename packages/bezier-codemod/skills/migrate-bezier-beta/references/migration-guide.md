@@ -190,8 +190,15 @@ navigation behavior in the wrapper.
 
 - `Banner variant="alt"`: choose a supported variant after visual review. Do
   not preserve `iconColor`; beta owns icon color by variant.
-- `ProgressBar`: the codemod adds `width={36}` when legacy width was omitted.
-  Choose `default` or `overlaid` for old variants.
+- `ProgressBar`: beta has no `width` and fills its parent. Remove `width`, and
+  put the bar in a box with a set width when it must not fill its parent. A
+  legacy bar without `width` was 36px wide, and a beta bar without `width` was
+  144px wide. The codemod reports the 36px default only while the import is
+  still root (dry runs and the run that moves the import), so resolve it from
+  one of those reports. In a flex row beside other content, the bar takes the
+  row's width as its flex basis and squeezes that content whatever the row's
+  width, so put the bar in a box with a set width there too. Choose `default`
+  or `overlaid` for old variants.
 - `Tag`: removed monochrome variants have no Badge-style neutral rename.
 - `Toast`: map semantic intent to `info`, `success`, or `error`; move z-index
   to `ToastProvider`. Review old `offline`/`online` presets manually.
