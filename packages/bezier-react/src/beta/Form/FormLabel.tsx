@@ -27,7 +27,7 @@ export const FormLabel = forwardRef<HTMLLabelElement, FormLabelProps>(
       help,
       bold,
       fontWeight = bold === undefined ? '500' : undefined,
-      color = 'text-neutral',
+      color = 'text-neutral-default',
       typo = '14',
       className,
       children,

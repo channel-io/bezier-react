@@ -35,7 +35,7 @@ export const Primary: StoryObj<SmoothCornersBoxProps> = {
       color: 'elevation-large',
     },
     margin: 0,
-    backgroundColor: 'fill-absolute-white',
+    backgroundColor: 'fill-absolute-white-default',
     backgroundImage: '',
   },
 }

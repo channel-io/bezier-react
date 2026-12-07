@@ -54,14 +54,14 @@ If you want to use css variable other than bezier design token, you can set a sp
 }
 ```
 
-Deprecated beta tokens should keep their token value but add `deprecated` or `$deprecated` metadata in the token JSON source.
+Deprecated beta tokens should keep their token value but add `deprecated` or `$deprecated` metadata in the token JSON source. A color token whose message has the form `Use <token> instead.` is also removed from the bezier-react TypeScript types.
 
 ```json
 {
   "color": {
     "example": {
       "value": "#000000",
-      "$deprecated": "Use color-text-neutral instead."
+      "$deprecated": "Use color-text-neutral-default instead."
     }
   }
 }

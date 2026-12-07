@@ -13,7 +13,7 @@ import { type IconProps, type IconSize } from './Icon.types'
 const SIZES: IconSize[] = ['10', '12', '16', '20', '24', '36', '44']
 
 const COLORS: SemanticColor[] = [
-  'icon-neutral',
+  'icon-neutral-default',
   'icon-neutral-heavier',
   'icon-accent-blue',
   'icon-accent-cobalt',
@@ -34,7 +34,7 @@ const meta: Meta<typeof Icon> = {
   args: {
     source: 'channel-btn-filled' as unknown as IconProps['source'],
     size: '24',
-    color: 'icon-neutral',
+    color: 'icon-neutral-default',
   },
   argTypes: {
     source: {
@@ -67,7 +67,7 @@ type Story = StoryObj<typeof Icon>
 export const Primary: Story = {}
 
 /**
- * Each size (based on the `icon-neutral` color).
+ * Each size (based on the `icon-neutral-default` color).
  */
 export const Sizes: Story = {
   tags: ['!autodocs'],
@@ -82,7 +82,7 @@ export const Sizes: Story = {
         >
           <Text
             typo="12"
-            color="text-neutral"
+            color="text-neutral-default"
             style={{ width: 32 }}
           >
             {size}
@@ -90,7 +90,7 @@ export const Sizes: Story = {
           <Icon
             source={ChannelBtnFilledIcon}
             size={size}
-            color="icon-neutral"
+            color="icon-neutral-default"
           />
         </HStack>
       ))}
@@ -114,7 +114,7 @@ export const Colors: Story = {
         >
           <Text
             typo="12"
-            color="text-neutral"
+            color="text-neutral-default"
             style={{ width: 160 }}
           >
             {color}
@@ -158,7 +158,7 @@ export const AllIcons: Story = {
           />
           <Text
             typo="12"
-            color="text-neutral"
+            color="text-neutral-default"
             align="center"
             style={{ wordBreak: 'break-word' }}
           >

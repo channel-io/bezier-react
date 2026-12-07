@@ -136,7 +136,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar(
         disabled={!smoothCorners}
         borderRadius={AVATAR_BORDER_RADIUS}
         shadow={showBorder ? shadow : undefined}
-        backgroundColor="surface"
+        backgroundColor="surface-default"
         backgroundImage={loadedAvatarUrl}
         data-testid={AVATAR_TEST_ID}
       >

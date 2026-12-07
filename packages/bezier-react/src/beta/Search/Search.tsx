@@ -116,7 +116,7 @@ export const Search = forwardRef<TextInputRef, SearchProps>(function Search(
         <Icon
           source={CancelCircleFilledIcon}
           size="16"
-          color="icon-neutral"
+          color="icon-neutral-default"
           aria-hidden
         />
       </BaseButton>

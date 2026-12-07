@@ -40,7 +40,7 @@ function TextInputSideContentElement({
       <Icon
         source={content}
         size="16"
-        color="icon-neutral"
+        color="icon-neutral-default"
         aria-hidden
       />
     )

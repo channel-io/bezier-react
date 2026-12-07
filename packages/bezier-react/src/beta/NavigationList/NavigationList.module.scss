@@ -10,7 +10,7 @@
   min-height: 32px;
   padding: 6px 8px;
 
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
   text-align: inherit;
   text-decoration: none;
 
@@ -77,7 +77,7 @@
 
     width: 1px;
 
-    background-color: var(--color-border-neutral);
+    background-color: var(--color-border-neutral-default);
   }
 
   &:where(.has-leading-content) {

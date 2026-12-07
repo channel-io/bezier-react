@@ -1,7 +1,7 @@
 :where(:root, :host) {
   font-family: var(--typography-text-font-family);
   font-size: 62.5%; // 10/16 = 0.625. Make REM calculations easier.
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
   color-scheme: light;
 }
 

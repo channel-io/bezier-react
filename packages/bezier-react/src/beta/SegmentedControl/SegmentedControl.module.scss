@@ -106,7 +106,7 @@ $divider-side-indent: 6px;
 
     width: 1px;
 
-    background-color: var(--color-border-neutral);
+    background-color: var(--color-border-neutral-default);
     border-radius: 1px;
   }
 
@@ -117,7 +117,7 @@ $divider-side-indent: 6px;
 
 .SegmentedControlItem {
   --b-beta-segmented-control-item-text-color: var(--color-text-neutral-lighter);
-  --b-beta-segmented-control-item-icon-color: var(--color-icon-neutral);
+  --b-beta-segmented-control-item-icon-color: var(--color-icon-neutral-default);
 
   position: relative;
   z-index: var(--layer-z-index-floating);
@@ -149,14 +149,14 @@ $divider-side-indent: 6px;
   }
 
   &:where([data-selected]) {
-    --b-beta-segmented-control-item-text-color: var(--color-text-neutral);
+    --b-beta-segmented-control-item-text-color: var(--color-text-neutral-default);
     --b-beta-segmented-control-item-icon-color: var(--color-icon-neutral-heavier);
 
     cursor: default;
   }
 
   &:where(:hover):where(:not(:disabled, [data-selected])) {
-    --b-beta-segmented-control-item-text-color: var(--color-text-neutral);
+    --b-beta-segmented-control-item-text-color: var(--color-text-neutral-default);
     --b-beta-segmented-control-item-icon-color: var(--color-icon-neutral-heavier);
 
     background-color: var(--color-fill-neutral-light);

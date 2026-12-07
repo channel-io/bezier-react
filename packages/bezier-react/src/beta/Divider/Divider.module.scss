@@ -3,7 +3,7 @@
   --b-beta-divider-thickness: 1px;
 
   flex-shrink: 0;
-  background-color: var(--color-border-neutral);
+  background-color: var(--color-border-neutral-default);
   border-radius: var(--b-beta-divider-thickness);
 
   &:where(.horizontal) {

@@ -3,7 +3,7 @@
 
   &:where(:not([data-state='closed'])) {
     > .Icon {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
     }
   }
 }

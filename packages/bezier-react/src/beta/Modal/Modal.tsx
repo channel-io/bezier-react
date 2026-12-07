@@ -302,7 +302,7 @@ function ModalHeaderTitle({
         as="h2"
         typo={getTitleTypo(titleSize)}
         fontWeight={getTitleFontWeight(titleSize)}
-        color="text-neutral"
+        color="text-neutral-default"
       >
         {children}
       </Text>

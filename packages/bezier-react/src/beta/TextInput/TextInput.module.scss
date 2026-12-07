@@ -1,6 +1,6 @@
 .TextInput {
   &:where(.variant-primary) {
-    --b-beta-text-input-background-color: var(--color-fill-grey);
+    --b-beta-text-input-background-color: var(--color-fill-grey-default);
 
     &:where(:has(input:focus)) {
       --b-beta-text-input-background-color: var(--color-fill-grey-light);

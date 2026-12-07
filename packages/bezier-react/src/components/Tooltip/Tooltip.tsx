@@ -244,14 +244,14 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                         typo="13"
                         bold
                         marginBottom={2}
-                        color="text-neutral"
+                        color="text-neutral-default"
                       >
                         {title}
                       </Text>
                     )}
 
                     <Text
-                      color="text-neutral"
+                      color="text-neutral-default"
                       className={styles.TooltipContent}
                       truncated={20}
                       typo="13"
@@ -272,7 +272,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                   {icon && (
                     <Icon
                       size="xs"
-                      color="text-neutral"
+                      color="text-neutral-default"
                       source={icon}
                       className={styles.Icon}
                     />

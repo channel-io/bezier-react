@@ -15,16 +15,16 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     purple: --color-fill-accent-purple-heavier,
     dark-grey: --color-fill-neutral-heaviest,
     light-grey: --color-fill-neutral-heavier,
-    white-absolute: --color-fill-absolute-white,
+    white-absolute: --color-fill-absolute-white-default,
   );
   $secondary-color-map: (
-    blue: --color-fill-accent-blue,
-    cobalt: --color-fill-accent-cobalt,
-    red: --color-fill-accent-red,
-    orange: --color-fill-accent-orange,
-    green: --color-fill-accent-green,
-    pink: --color-fill-accent-pink,
-    purple: --color-fill-accent-purple,
+    blue: --color-fill-accent-blue-default,
+    cobalt: --color-fill-accent-cobalt-default,
+    red: --color-fill-accent-red-default,
+    orange: --color-fill-accent-orange-default,
+    green: --color-fill-accent-green-default,
+    pink: --color-fill-accent-pink-default,
+    purple: --color-fill-accent-purple-default,
     dark-grey: --color-fill-neutral-light,
     light-grey: --color-fill-neutral-light,
     white-absolute: --color-fill-absolute-white-light,
@@ -171,7 +171,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
       green: var(--color-text-accent-green),
       pink: var(--color-text-accent-pink,),
       purple: var(--color-text-accent-purple),
-      dark-grey: var(--color-text-neutral),
+      dark-grey: var(--color-text-neutral-default),
       light-grey: var(--color-text-neutral-light),
     );
 
@@ -189,12 +189,12 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
 
     &:where(.color-light-grey) {
       & :where(.ButtonIcon) {
-        color: var(--color-icon-neutral);
+        color: var(--color-icon-neutral-default);
       }
     }
 
     &:where(.variant-secondary.color-blue) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
 
       & :is(.ButtonIcon, .ButtonLoader) {
         color: var(--color-icon-neutral-heavy);
@@ -284,7 +284,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
 
     &:where(.color-light-grey):where(.variant-secondary, .variant-tertiary) {
       & :is(.ButtonIcon, .ButtonLoader) {
-        color: var(--color-icon-neutral-hovered);
+        color: var(--color-icon-neutral-default-hovered);
       }
     }
 
