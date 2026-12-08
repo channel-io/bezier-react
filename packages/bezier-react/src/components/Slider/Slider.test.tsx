@@ -195,6 +195,24 @@ describe('Slider', () => {
   })
 
   describe('Style', () => {
+    it('should position guides relative to a non-zero minimum', () => {
+      const { container } = renderSlider({
+        defaultValue: [10],
+        min: 10,
+        max: 30,
+        guide: [10, 20, 30],
+        disableTooltip: true,
+      })
+      const guidePositions = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          '[style*="--b-slider-guide-left"]'
+        ),
+        (guide) => guide.style.getPropertyValue('--b-slider-guide-left')
+      )
+
+      expect(guidePositions).toEqual(['0%', '50%', '100%'])
+    })
+
     it('should render Slider with given width (number)', () => {
       const { getByTestId } = renderSlider({ width: 300 })
       const slider = getByTestId(SLIDER_TEST_ID)
