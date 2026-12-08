@@ -23,7 +23,7 @@ const SliderGuide = memo<Record<'min' | 'max' | 'value', number>>(
         className={styles.SliderGuide}
         style={
           {
-            '--b-slider-guide-left': `${(value / (max - min)) * 100}%`,
+            '--b-slider-guide-left': `${((value - min) / (max - min)) * 100}%`,
           } as React.CSSProperties
         }
       />
