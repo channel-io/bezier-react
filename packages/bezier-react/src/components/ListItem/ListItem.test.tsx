@@ -1,3 +1,5 @@
+import userEvent from '@testing-library/user-event'
+
 import { render } from '~/src/utils/test'
 
 import { LIST_ITEM_TEST_ID, ListItem } from './ListItem'
@@ -32,5 +34,50 @@ describe('ListItem', () => {
   it('should renders as button if onClick prop exists', () => {
     const { getByRole } = renderComponent({ onClick: jest.fn() })
     expect(getByRole('button')).toBeInTheDocument()
+  })
+
+  it('skips a disabled button item when tabbing', async () => {
+    const user = userEvent.setup()
+    const onClick = jest.fn()
+    const { getByRole } = render(
+      <>
+        <ListItem
+          content="Disabled action"
+          onClick={onClick}
+          disabled
+        />
+        <button type="button">Next</button>
+      </>
+    )
+
+    await user.tab()
+
+    const item = getByRole('button', { name: 'Disabled action' })
+    expect(getByRole('button', { name: 'Next' })).toHaveFocus()
+    expect(item).toBeDisabled()
+    await user.click(item)
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('removes the destination and skips a disabled link item when tabbing', async () => {
+    const user = userEvent.setup()
+    const { getByTestId, getByRole } = render(
+      <>
+        <ListItem
+          content="Disabled link"
+          href="#destination"
+          disabled
+        />
+        <button type="button">Next</button>
+      </>
+    )
+
+    await user.tab()
+
+    const item = getByTestId(LIST_ITEM_TEST_ID)
+    expect(getByRole('button', { name: 'Next' })).toHaveFocus()
+    expect(item.tagName).toBe('A')
+    expect(item).not.toHaveAttribute('href')
+    expect(item).toHaveAttribute('aria-disabled', 'true')
   })
 })
