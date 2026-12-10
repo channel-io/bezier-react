@@ -30,9 +30,9 @@ jobs:
       - name: Install dependencies
         run: yarn
 
-      # npm trusted publishing requires npm >= 11.5.1
+      # npm trusted publishing requires npm >= 11.5.1 (Node 22 ships npm 10)
       - name: Upgrade npm
-        run: npm install -g npm@^11.5.1
+        run: npm install -g npm@11.21.3
 
       - name: Create release Pull Request or publish to NPM
         id: changesets
