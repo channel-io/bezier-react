@@ -1,5 +1,15 @@
 # @channel.io/bezier-icons
 
+## 0.65.0
+
+### Minor Changes
+
+- Update icons ([#2971](https://github.com/channel-io/bezier-react/pull/2971)) by @ch-devops-read
+
+  Added
+
+  - search-sparkle.svg
+
 ## 0.64.0
 
 ### Minor Changes
