@@ -12,11 +12,12 @@ jobs:
     environment: npm-release
     if: github.repository == 'channel-io/bezier-react'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,7 +37,4 @@ jobs:
           commit: 'ci(changesets): version packages'
           title: 'ci(changesets): version packages'
         env:
-          # use personal access token for ci trigger
-          # https://github.com/changesets/action/issues/187
-          GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
