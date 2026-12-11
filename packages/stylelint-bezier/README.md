@@ -61,7 +61,7 @@ Deprecated beta tokens should keep their token value but add `deprecated` or `$d
   "color": {
     "example": {
       "value": "#000000",
-      "$deprecated": "Use color-text-neutral instead."
+      "$deprecated": "Use color-text-neutral-default instead."
     }
   }
 }

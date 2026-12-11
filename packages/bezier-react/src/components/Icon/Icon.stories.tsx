@@ -89,7 +89,7 @@ export const AllIcons: StoryObj<Omit<IconProps, 'source'>> = {
               wordBreak: 'break-word',
             }}
             typo="12"
-            color="text-neutral"
+            color="text-neutral-default"
             align="center"
           >
             {pascalCase(iconName)}
@@ -224,7 +224,7 @@ export const UsageSize: StoryFn<{}> = () => (
           <LegacyStackItem size={30}>
             <Text
               typo="13"
-              color="text-neutral"
+              color="text-neutral-default"
             >
               {size}
             </Text>

@@ -13,7 +13,7 @@ import { type BadgeProps, type BadgeVariant } from './Badge.types'
 
 const BADGE_ICON_COLOR_BY_VARIANT = {
   default: 'icon-neutral-heavier',
-  'neutral-light': 'icon-neutral',
+  'neutral-light': 'icon-neutral-default',
   'neutral-dark': 'icon-absolute-white',
   blue: 'icon-accent-blue',
   cobalt: 'icon-accent-cobalt',

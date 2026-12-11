@@ -37,7 +37,7 @@ $close-icon-button-margin-y: -6;
   box-sizing: border-box;
   padding: var(--b-modal-collision-padding);
 
-  background-color: var(--color-dim-absolute-black);
+  background-color: var(--color-dim-absolute-black-default);
 
   &:where([data-state='open']) {
     animation: overlay-show var(--motion-transition-default);

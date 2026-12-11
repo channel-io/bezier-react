@@ -86,7 +86,7 @@ const Template: StoryFn<SegmentedControlProps<'radiogroup', string>> = ({
               key={value}
               value={value}
             >
-              <Text color="text-neutral">{label}</Text>
+              <Text color="text-neutral-default">{label}</Text>
             </SegmentedControlTabContent>
           ))}
         </>

@@ -6,7 +6,7 @@
   height: 28px;
   padding: 0 6px 0 calc(var(--b-outline-item-indent) + 6px);
 
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
   text-align: inherit;
   text-decoration: none;
 
@@ -23,7 +23,7 @@
 
   &:where(.active) {
     color: var(--color-text-accent-blue);
-    background-color: var(--color-fill-accent-blue);
+    background-color: var(--color-fill-accent-blue-default);
 
     & .Icon {
       color: var(--color-text-accent-blue);

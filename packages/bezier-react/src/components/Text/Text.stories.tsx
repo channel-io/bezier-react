@@ -23,7 +23,7 @@ export const Primary: StoryObj<typeof Text> = {
     bold: false,
     italic: false,
     truncated: false,
-    color: 'text-neutral',
+    color: 'text-neutral-default',
     children: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
     typo: '15',
   },
@@ -33,7 +33,7 @@ const MultiLineTruncated: StoryFn<TextProps> = ({ children, ...rest }) => (
   <Box width={200}>
     <Text
       {...rest}
-      color="text-neutral"
+      color="text-neutral-default"
     >
       {children}
     </Text>

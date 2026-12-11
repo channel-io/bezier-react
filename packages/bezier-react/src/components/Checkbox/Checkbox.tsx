@@ -89,7 +89,7 @@ function CheckboxImpl<Checked extends CheckedState>(
           htmlFor={id}
           className={styles.Label}
           typo="14"
-          color="text-neutral"
+          color="text-neutral-default"
         >
           {children}
         </Text>

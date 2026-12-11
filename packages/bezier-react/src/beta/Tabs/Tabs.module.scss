@@ -12,7 +12,7 @@ $tab-item-indicator-height: 2px;
   display: flex;
   justify-content: space-between;
   width: 100%;
-  box-shadow: inset 0 -1px 0 0 var(--color-border-neutral);
+  box-shadow: inset 0 -1px 0 0 var(--color-border-neutral-default);
 
   &:where(.size-s) {
     height: 33px;
@@ -47,7 +47,7 @@ $tab-item-indicator-height: 2px;
   --b-beta-tab-item-content-gap: 0;
   --b-beta-tab-item-icon-size: 16px;
   --b-beta-tab-item-text-color: var(--color-text-neutral-lighter);
-  --b-beta-tab-item-icon-color: var(--color-icon-neutral);
+  --b-beta-tab-item-icon-color: var(--color-icon-neutral-default);
 
   position: relative;
   top: 4px;
@@ -112,12 +112,12 @@ $tab-item-indicator-height: 2px;
   }
 
   &:where(:hover):where(:not(:disabled)) {
-    --b-beta-tab-item-text-color: var(--color-text-neutral);
+    --b-beta-tab-item-text-color: var(--color-text-neutral-default);
     --b-beta-tab-item-icon-color: var(--color-icon-neutral-heavier);
   }
 
   &:where([data-state='active']) {
-    --b-beta-tab-item-text-color: var(--color-text-neutral);
+    --b-beta-tab-item-text-color: var(--color-text-neutral-default);
     --b-beta-tab-item-icon-color: var(--color-icon-neutral-heavier);
 
     &::after {
@@ -171,6 +171,6 @@ $tab-item-indicator-height: 2px;
   }
 
   &:hover {
-    background-color: var(--color-fill-accent-blue);
+    background-color: var(--color-fill-accent-blue-default);
   }
 }

@@ -150,7 +150,7 @@ export function Toast({
         <Text
           className={styles.EllipsisableContent}
           typo="14"
-          color="text-neutral"
+          color="text-neutral-default"
           truncated={5}
         >
           {isString(content)

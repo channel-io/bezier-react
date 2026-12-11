@@ -1,0 +1,367 @@
+{
+  "color": {
+    "text": {
+      "neutral": {
+        "normal": {
+          "value": "{color.text.neutral.default}",
+          "type": "color",
+          "$deprecated": "Use color-text-neutral-default instead."
+        },
+        "default": {
+          "value": "{color.black.85}",
+          "type": "color"
+        }
+      }
+    },
+    "icon": {
+      "neutral": {
+        "normal": {
+          "value": "{color.icon.neutral.default}",
+          "type": "color",
+          "$deprecated": "Use color-icon-neutral-default instead."
+        },
+        "default": {
+          "value": "{color.black.40}",
+          "type": "color"
+        }
+      }
+    },
+    "fill": {
+      "neutral": {
+        "normal": {
+          "value": "{color.fill.neutral.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-neutral-default instead."
+        },
+        "default": {
+          "value": "{color.black.8}",
+          "type": "color"
+        }
+      },
+      "action": {
+        "normal": {
+          "value": "{color.fill.action.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-action-default instead."
+        },
+        "default": {
+          "value": "{color.blue.400}",
+          "type": "color"
+        }
+      },
+      "success": {
+        "normal": {
+          "value": "{color.fill.success.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-success-default instead."
+        },
+        "default": {
+          "value": "{color.green.400}",
+          "type": "color"
+        }
+      },
+      "highlight": {
+        "normal": {
+          "value": "{color.fill.highlight.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-highlight-default instead."
+        },
+        "default": {
+          "value": "{color.cobalt.400}",
+          "type": "color"
+        }
+      },
+      "warning": {
+        "normal": {
+          "value": "{color.fill.warning.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-warning-default instead."
+        },
+        "default": {
+          "value": "{color.orange.400}",
+          "type": "color"
+        }
+      },
+      "critical": {
+        "normal": {
+          "value": "{color.fill.critical.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-critical-default instead."
+        },
+        "default": {
+          "value": "{color.red.400}",
+          "type": "color"
+        }
+      },
+      "grey": {
+        "normal": {
+          "value": "{color.fill.grey.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-grey-default instead."
+        },
+        "default": {
+          "value": "{color.grey.50}",
+          "type": "color"
+        }
+      },
+      "accent": {
+        "blue": {
+          "normal": {
+            "value": "{color.fill.accent.blue.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-blue-default instead."
+          },
+          "default": {
+            "value": "{color.blue.400-10}",
+            "type": "color"
+          }
+        },
+        "cobalt": {
+          "normal": {
+            "value": "{color.fill.accent.cobalt.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-cobalt-default instead."
+          },
+          "default": {
+            "value": "{color.cobalt.400-10}",
+            "type": "color"
+          }
+        },
+        "green": {
+          "normal": {
+            "value": "{color.fill.accent.green.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-green-default instead."
+          },
+          "default": {
+            "value": "{color.green.400-10}",
+            "type": "color"
+          }
+        },
+        "red": {
+          "normal": {
+            "value": "{color.fill.accent.red.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-red-default instead."
+          },
+          "default": {
+            "value": "{color.red.400-10}",
+            "type": "color"
+          }
+        },
+        "orange": {
+          "normal": {
+            "value": "{color.fill.accent.orange.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-orange-default instead."
+          },
+          "default": {
+            "value": "{color.orange.400-10}",
+            "type": "color"
+          }
+        },
+        "yellow": {
+          "normal": {
+            "value": "{color.fill.accent.yellow.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-yellow-default instead."
+          },
+          "default": {
+            "value": "{color.yellow.400-10}",
+            "type": "color"
+          }
+        },
+        "olive": {
+          "normal": {
+            "value": "{color.fill.accent.olive.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-olive-default instead."
+          },
+          "default": {
+            "value": "{color.olive.400-10}",
+            "type": "color"
+          }
+        },
+        "teal": {
+          "normal": {
+            "value": "{color.fill.accent.teal.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-teal-default instead."
+          },
+          "default": {
+            "value": "{color.teal.400-10}",
+            "type": "color"
+          }
+        },
+        "navy": {
+          "normal": {
+            "value": "{color.fill.accent.navy.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-navy-default instead."
+          },
+          "default": {
+            "value": "{color.navy.400-10}",
+            "type": "color"
+          }
+        },
+        "purple": {
+          "normal": {
+            "value": "{color.fill.accent.purple.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-purple-default instead."
+          },
+          "default": {
+            "value": "{color.purple.400-10}",
+            "type": "color"
+          }
+        },
+        "pink": {
+          "normal": {
+            "value": "{color.fill.accent.pink.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-accent-pink-default instead."
+          },
+          "default": {
+            "value": "{color.pink.400-10}",
+            "type": "color"
+          }
+        }
+      },
+      "absolute": {
+        "white": {
+          "normal": {
+            "value": "{color.fill.absolute.white.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-absolute-white-default instead."
+          },
+          "default": {
+            "value": "{color.white.100}",
+            "type": "color"
+          }
+        },
+        "black": {
+          "normal": {
+            "value": "{color.fill.absolute.black.default}",
+            "type": "color",
+            "$deprecated": "Use color-fill-absolute-black-default instead."
+          },
+          "default": {
+            "value": "{color.black.100}",
+            "type": "color"
+          }
+        }
+      }
+    },
+    "border": {
+      "neutral": {
+        "normal": {
+          "value": "{color.border.neutral.default}",
+          "type": "color",
+          "$deprecated": "Use color-border-neutral-default instead."
+        },
+        "default": {
+          "value": "{color.black.8}",
+          "type": "color"
+        }
+      },
+      "detach": {
+        "normal": {
+          "value": "{color.border.detach.default}",
+          "type": "color",
+          "$deprecated": "Use color-border-detach-default instead."
+        },
+        "default": {
+          "value": "{color.white.100}",
+          "type": "color"
+        }
+      }
+    },
+    "surface": {
+      "normal": {
+        "value": "{color.surface.default}",
+        "type": "color",
+        "$deprecated": "Use color-surface-default instead."
+      },
+      "default": {
+        "value": "{color.white.100}",
+        "type": "color"
+      },
+      "glass": {
+        "normal": {
+          "value": "{color.surface.glass.default}",
+          "type": "color",
+          "$deprecated": "Use color-surface-glass-default instead."
+        },
+        "default": {
+          "value": "{color.white.90}",
+          "type": "color"
+        }
+      }
+    },
+    "dim": {
+      "absolute": {
+        "black": {
+          "normal": {
+            "value": "{color.dim.absolute.black.default}",
+            "type": "color",
+            "$deprecated": "Use color-dim-absolute-black-default instead."
+          },
+          "default": {
+            "value": "{color.black.40}",
+            "type": "color"
+          }
+        },
+        "white": {
+          "normal": {
+            "value": "{color.dim.absolute.white.default}",
+            "type": "color",
+            "$deprecated": "Use color-dim-absolute-white-default instead."
+          },
+          "default": {
+            "value": "{color.white.40}",
+            "type": "color"
+          }
+        }
+      }
+    },
+    "gradient": {
+      "green": {
+        "normal": {
+          "value": "{color.green.400}",
+          "type": "color",
+          "$deprecated": "Kept until a replacement token is defined."
+        },
+        "heavy": {
+          "value": "{color.green.300}",
+          "type": "color",
+          "$deprecated": "Kept until a replacement token is defined."
+        }
+      }
+    },
+    "state": {
+      "action": {
+        "normal": {
+          "value": "{color.fill.action.default}",
+          "type": "color",
+          "$deprecated": "Use color-fill-action-default instead."
+        },
+        "light": {
+          "value": "{color.blue.400-30}",
+          "type": "color",
+          "$deprecated": "Kept until a replacement token is defined."
+        }
+      },
+      "warning": {
+        "normal": {
+          "value": "{color.orange.400}",
+          "type": "color"
+        }
+      },
+      "warning-light": {
+        "value": "{color.orange.400-30}",
+        "type": "color",
+        "$deprecated": "Kept until a replacement token is defined."
+      }
+    }
+  }
+}

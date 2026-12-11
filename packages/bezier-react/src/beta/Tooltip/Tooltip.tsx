@@ -229,7 +229,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                       <Text
                         typo="13"
                         fontWeight="600"
-                        color="text-neutral"
+                        color="text-neutral-default"
                       >
                         {title}
                       </Text>
@@ -238,7 +238,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                     {description && (
                       <Text
                         typo="12"
-                        color="text-neutral"
+                        color="text-neutral-default"
                       >
                         {description}
                       </Text>
@@ -246,7 +246,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
 
                     <Text
                       typo="13"
-                      color="text-neutral"
+                      color="text-neutral-default"
                       truncated={20}
                       className={styles.TooltipContent}
                     >

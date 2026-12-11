@@ -143,7 +143,7 @@ export function Toast({
         <Text
           className={styles.EllipsisableContent}
           typo="14"
-          color="text-neutral"
+          color="text-neutral-default"
           truncated={5}
         >
           {isString(content)
@@ -166,7 +166,7 @@ export function Toast({
         <Icon
           source={CancelIcon}
           size="16"
-          color="icon-neutral"
+          color="icon-neutral-default"
         />
       </BaseButton>
     </div>

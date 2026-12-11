@@ -41,13 +41,13 @@ describe('Text', () => {
 
   it('should receive color and font weight', () => {
     const { getByText } = renderText({
-      color: 'text-neutral',
+      color: 'text-neutral-default',
       fontWeight: '600',
     })
     const rendered = getByText(TEXT)
 
     expect(rendered).toHaveStyle(
-      `--b-text-color: ${colorTokenCssVar('text-neutral')}`
+      `--b-text-color: ${colorTokenCssVar('text-neutral-default')}`
     )
     expect(rendered).toHaveStyle(
       '--b-text-font-weight: var(--typography-font-weight-600)'

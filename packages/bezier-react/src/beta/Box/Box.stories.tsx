@@ -17,10 +17,10 @@ export const Primary: StoryObj<typeof Box> = {
   args: {
     width: '50px',
     height: '50px',
-    backgroundColor: 'fill-neutral',
+    backgroundColor: 'fill-neutral-default',
     borderRadius: '8',
     borderWidth: '1px',
-    borderColor: 'border-neutral',
+    borderColor: 'border-neutral-default',
   },
 }
 

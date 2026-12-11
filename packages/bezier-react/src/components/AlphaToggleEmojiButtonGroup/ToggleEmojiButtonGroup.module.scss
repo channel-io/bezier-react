@@ -43,7 +43,7 @@
   }
 
   &:where(.variant-primary) {
-    background-color: var(--color-fill-grey);
+    background-color: var(--color-fill-grey-default);
     box-shadow: var(--state-input-default);
 
     &:where(&:hover) {
@@ -51,7 +51,7 @@
     }
 
     &:where([data-state='on']) {
-      background-color: var(--color-fill-accent-blue);
+      background-color: var(--color-fill-accent-blue-default);
       box-shadow: 0 0 0 1px var(--color-fill-accent-blue-heavier) inset;
     }
   }
@@ -64,7 +64,7 @@
     }
 
     &:where([data-state='on']) {
-      background-color: var(--color-fill-accent-blue);
+      background-color: var(--color-fill-accent-blue-default);
     }
   }
 

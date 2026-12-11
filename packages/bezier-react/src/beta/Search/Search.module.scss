@@ -1,5 +1,5 @@
 .Search {
-  --b-beta-text-input-background-color: var(--color-fill-grey);
+  --b-beta-text-input-background-color: var(--color-fill-grey-default);
   --b-beta-text-input-radius: var(--radius-12);
 }
 
@@ -7,7 +7,7 @@
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  color: var(--color-icon-neutral);
+  color: var(--color-icon-neutral-default);
 }
 
 .ClearButton {
@@ -19,7 +19,7 @@
   width: 18px;
   height: 18px;
 
-  color: var(--color-icon-neutral);
+  color: var(--color-icon-neutral-default);
 
   visibility: hidden;
 

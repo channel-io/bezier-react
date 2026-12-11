@@ -65,7 +65,7 @@ export const Sizes: Story = {
         >
           <Text
             typo="12"
-            color="text-neutral"
+            color="text-neutral-default"
             style={{ width: 32 }}
           >
             {size}

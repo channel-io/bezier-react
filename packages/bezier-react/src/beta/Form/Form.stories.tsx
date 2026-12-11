@@ -309,7 +309,7 @@ export const Layouts: StoryObj<FormFieldProps> = {
           <Text
             typo="16"
             fontWeight="500"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             {labelPosition === 'top' ? 'Top labels' : 'Left labels'}
           </Text>
@@ -634,7 +634,7 @@ export const FieldSpacing: StoryObj<FormFieldProps> = {
         <VStack width={FIELD_WIDTH}>
           <Text
             typo="16"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             Without Form
           </Text>
@@ -644,7 +644,7 @@ export const FieldSpacing: StoryObj<FormFieldProps> = {
         <VStack width={FIELD_WIDTH}>
           <Text
             typo="16"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             Direct Form fields
           </Text>
@@ -653,7 +653,7 @@ export const FieldSpacing: StoryObj<FormFieldProps> = {
         <VStack width={FIELD_WIDTH}>
           <Text
             typo="16"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             Nested Form fields
           </Text>

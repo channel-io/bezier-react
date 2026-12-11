@@ -27,7 +27,7 @@ function fontWeightTokenCssVar(fontWeight?: TextProps['fontWeight']) {
  * ```tsx
  * <Text
  *   typo="15"
- *   color="text-neutral"
+ *   color="text-neutral-default"
  * >
  *   Hello, Channel!
  * </Text>

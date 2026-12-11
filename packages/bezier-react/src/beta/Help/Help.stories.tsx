@@ -50,7 +50,7 @@ export const Sizes: StoryObj<typeof Help> = {
           />
           <Text
             typo="12"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             {size}px
           </Text>

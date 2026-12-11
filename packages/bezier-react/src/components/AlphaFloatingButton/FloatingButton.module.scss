@@ -24,7 +24,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     green: --color-text-accent-green,
     pink: --color-text-accent-pink,
     purple: --color-text-accent-purple,
-    dark-grey: --color-text-neutral,
+    dark-grey: --color-text-neutral-default,
     light-grey: --color-text-neutral-light,
   );
   $hovered-color-map: (
@@ -35,12 +35,12 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     green: --color-text-accent-green-hovered,
     pink: --color-text-accent-pink-hovered,
     purple: --color-text-accent-purple-hovered,
-    dark-grey: --color-text-neutral-hovered,
+    dark-grey: --color-text-neutral-default-hovered,
     light-grey: --color-text-neutral-light-hovered,
   );
   $icon-color-map: (
     dark-grey: --color-icon-neutral-heavy,
-    light-grey: --color-icon-neutral,
+    light-grey: --color-icon-neutral-default,
   );
 
   position: relative;
@@ -124,7 +124,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
   }
 
   &:where(.variant-secondary) {
-    background-color: var(--color-fill-grey);
+    background-color: var(--color-fill-grey-default);
 
   }
 
@@ -164,7 +164,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     }
 
     &:where(.color-blue) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
       background-color: var(--color-fill-neutral-light);
 
       & :is(.ButtonIcon, .ButtonLoader) {
@@ -198,7 +198,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     }
 
     &:where(.variant-secondary.color-blue) {
-      color: var(--color-text-neutral-hovered);
+      color: var(--color-text-neutral-default-hovered);
       background-color: var(--color-fill-neutral-light-hovered);
 
       & :is(.ButtonIcon, .ButtonLoader) {

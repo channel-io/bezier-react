@@ -29,7 +29,7 @@ import '@channel.io/bezier-tokens/css/styles.css'
 
 ```css
 .foo {
-  background-color: var(--color-fill-neutral);
+  background-color: var(--color-fill-neutral-default);
 }
 ```
 
@@ -43,7 +43,7 @@ While CSS variables are recommended, you can also use SCSS variables directly if
 
 div {
   border-radius: map.get($tokens, "light-theme", "radius", "4"); // ...px
-  background-color: map.get($tokens, "light-theme", "color", "fill", "neutral"); // #...
+  background-color: map.get($tokens, "light-theme", "color", "fill", "neutral", "default"); // #...
 }
 ```
 
@@ -54,8 +54,8 @@ You can access and use values by token group.
 ```ts
 import { tokens } from '@channel.io/bezier-tokens'
 
-console.log(tokens.global.color['blue-300']) // "#..."
-console.log(tokens.lightTheme.color['color-fill-neutral'].value) // "#..."
+console.log(tokens.global.color['color-blue-300'].value) // "#..."
+console.log(tokens.lightTheme.color['color-fill-neutral-default'].value) // "#..."
 ```
 
 ## Contributing

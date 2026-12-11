@@ -155,17 +155,17 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
       &:where(.color-#{$color-variant}) {
         /* stylelint-disable bezier/validate-token */
         color: var(--color-text-accent-#{$color-variant});
-        background-color: var(--color-fill-accent-#{$color-variant});
+        background-color: var(--color-fill-accent-#{$color-variant}-default);
 
         &#{$active-selector} {
-          background-color: var(--color-fill-accent-#{$color-variant}-hovered);
+          background-color: var(--color-fill-accent-#{$color-variant}-default-hovered);
         }
         /* stylelint-enable bezier/validate-token */
       }
     }
 
     &:where(.color-monochrome) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
       background-color: var(--color-fill-neutral-light);
 
       &#{$active-selector} {
@@ -183,7 +183,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
     }
 
     &:where(.color-monochrome-dark) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
       background-color: var(--color-fill-neutral-light);
 
       &#{$active-selector} {
@@ -192,7 +192,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
     }
 
     &:where(.color-blue) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
       background-color: var(--color-fill-neutral-light);
 
       & :is(.ButtonIcon, .ButtonLoader) {
@@ -215,13 +215,13 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
 
         &#{$active-selector} {
           /* stylelint-disable-next-line bezier/validate-token */
-          background-color: var(--color-fill-accent-#{$color-variant}-hovered);
+          background-color: var(--color-fill-accent-#{$color-variant}-default-hovered);
         }
       }
     }
 
     &:where(.color-monochrome) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
 
       &#{$active-selector} {
         background-color: var(--color-fill-neutral-light-hovered);
@@ -237,7 +237,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
     }
 
     &:where(.color-monochrome-dark) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
 
       &#{$active-selector} {
         background-color: var(--color-fill-neutral-light-hovered);
@@ -276,7 +276,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
     }
 
     &:where(.color-monochrome) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
       background-color: var(--color-fill-bright);
     }
 
@@ -286,7 +286,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled))';
     }
 
     &:where(.color-monochrome-dark) {
-      color: var(--color-text-neutral);
+      color: var(--color-text-neutral-default);
       background-color: var(--color-fill-bright);
     }
 

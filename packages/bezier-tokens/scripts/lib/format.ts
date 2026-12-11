@@ -14,7 +14,9 @@ const { fileHeader, createPropertyFormatter } = formatHelpers
 export const customJsCjs: CustomFormat = {
   name: 'custom/js/cjs',
   formatter({ dictionary, file }) {
-    const categorizedTokens = dictionary.allTokens.reduce(
+    const categorizedTokens = withoutShadowedFallbacks(
+      dictionary.allTokens
+    ).reduce(
       (acc, token) => {
         const fileNameWithoutExtension = token.filePath
           .split('/')
@@ -48,7 +50,9 @@ export const customJsCjs: CustomFormat = {
 export const customJsEsm: CustomFormat = {
   name: 'custom/js/esm',
   formatter({ dictionary, file }) {
-    const categorizedTokens = dictionary.allTokens.reduce(
+    const categorizedTokens = withoutShadowedFallbacks(
+      dictionary.allTokens
+    ).reduce(
       (acc, token) => {
         const fileNameWithoutExtension = token.filePath
           .split('/')
@@ -88,7 +92,9 @@ export const customCss: CustomFormat = {
       format: 'css',
     })
 
-    const formattedResult = processTokensWithHovered(dictionary.allTokens)
+    const formattedResult = processTokensWithHovered(
+      withoutShadowedFallbacks(dictionary.allTokens)
+    )
       .map(propertyFormatter)
       .join('\n')
 
@@ -96,6 +102,15 @@ export const customCss: CustomFormat = {
 
     return `${selector} {\n${formattedResult}\n}\n`
   },
+}
+
+function withoutShadowedFallbacks(tokens: TransformedToken[]) {
+  const sourceNames = new Set(
+    tokens.filter((token) => token.isSource).map((token) => token.name)
+  )
+  return tokens.filter(
+    (token) => token.isSource || !sourceNames.has(token.name)
+  )
 }
 
 function getDeprecatedMetadata(token: TransformedToken) {
@@ -139,8 +154,15 @@ function createValueObject(
 
 function getHoveredColorToken(token: TransformedToken): TransformedToken {
   const theme = token.filePath.includes('dark') ? 'dark' : 'light'
+  const deprecated = getDeprecatedMetadata(token)
   return {
     ...token,
+    ...(typeof deprecated === 'string' && {
+      deprecated: deprecated.replace(
+        /^Use (\S+) instead\.$/,
+        'Use $1-hovered instead.'
+      ),
+    }),
     original: {
       ...token.original,
       value: null,

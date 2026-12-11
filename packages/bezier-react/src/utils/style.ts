@@ -62,7 +62,7 @@ export function tokenCssVar<
 /**
  * Wrapper function for `cssVar` to handle beta semantic color tokens specifically.
  * It generates a CSS variable string for a given beta semantic color token.
- * (e.g. `text-neutral` -> `var(--color-text-neutral)`).
+ * (e.g. `text-neutral-default` -> `var(--color-text-neutral-default)`).
  */
 export function colorTokenCssVar<
   PropertyName extends SemanticColor | undefined,

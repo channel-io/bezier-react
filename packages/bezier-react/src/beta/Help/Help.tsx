@@ -39,7 +39,7 @@ export const Help = forwardRef<HTMLDivElement, HelpProps>(function Help(
           className={styles.Icon}
           source={HelpFilledIcon}
           size={size}
-          color="icon-neutral"
+          color="icon-neutral-default"
           data-testid={HELP_TEST_ID}
         />
       </div>
