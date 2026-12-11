@@ -1,5 +1,11 @@
 # @channel.io/bezier-tokens
 
+## 1.0.0-next.7
+
+### Patch Changes
+
+- Republish through npm trusted publishing. ([#2994](https://github.com/channel-io/bezier-react/pull/2994)) by @sni-J
+
 ## 1.0.0-next.6
 
 ### Minor Changes
