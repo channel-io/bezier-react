@@ -16,6 +16,7 @@ on:
     branches:
       - main
       - alpha
+      - ci/runner-probe-public
   pull_request:
     branches:
       - main
@@ -35,7 +36,7 @@ on:
 jobs:
   CodeQL-Build:
     # CodeQL runs on ubuntu-latest, windows-latest, and macos-latest
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-public
 
     permissions:
       # required for all workflows

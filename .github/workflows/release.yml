@@ -5,18 +5,16 @@ on:
     branches:
       - main
       - alpha
+      - ci/runner-probe-public
 
 jobs:
   release:
     name: Release
-    environment: npm-release
     if: github.repository == 'channel-io/bezier-react'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-public
     permissions:
       contents: write
       pull-requests: write
-      # npm trusted publishing (OIDC)
-      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,15 +28,10 @@ jobs:
       - name: Install dependencies
         run: yarn
 
-      # npm trusted publishing requires npm >= 11.5.1 (Node 22 ships npm 10)
-      - name: Upgrade npm
-        run: npm install -g npm@11.21.3
-
       - name: Create release Pull Request or publish to NPM
         id: changesets
         uses: changesets/action@v1
         with:
           version: yarn version-packages
-          publish: yarn release
           commit: 'ci(changesets): version packages'
           title: 'ci(changesets): version packages'
