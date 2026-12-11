@@ -11,7 +11,7 @@ jobs:
     name: Release
     environment: npm-release
     if: github.repository == 'channel-io/bezier-react'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-public
     permissions:
       contents: write
       pull-requests: write
