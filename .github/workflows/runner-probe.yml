@@ -1,0 +1,30 @@
+name: Runner probe
+
+on:
+  push:
+    branches:
+      - ci/runner-probe-public
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest-public
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: REST API
+        if: ${{ !cancelled() }}
+        run: curl -sS --fail-with-body -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY" | jq -er .full_name
+      - name: GraphQL API
+        if: ${{ !cancelled() }}
+        run: |
+          curl -sS --fail-with-body -H "Authorization: Bearer $GH_TOKEN" \
+            -d '{"query":"{ repository(owner: \"channel-io\", name: \"bezier-react\") { name } }"}' \
+            https://api.github.com/graphql | tee /dev/stderr | jq -e .data.repository.name
+      - name: Tag push (dry run)
+        if: ${{ !cancelled() }}
+        run: git push --dry-run origin HEAD:refs/tags/runner-probe-dry-run
