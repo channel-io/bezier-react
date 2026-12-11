@@ -1,6 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react'
 
-import { HStack } from '~/src/beta/HStack'
 import { VStack } from '~/src/beta/VStack'
 
 import { ProgressBar } from './ProgressBar'
@@ -15,6 +14,13 @@ import {
 const meta: Meta<typeof ProgressBar> = {
   title: 'Beta components/ProgressBar',
   component: ProgressBar,
+  decorators: [
+    (Story) => (
+      <div style={{ width: 240 }}>
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     size: {
       control: {
@@ -36,9 +42,6 @@ const meta: Meta<typeof ProgressBar> = {
         step: 0.1,
       },
     },
-    width: {
-      control: 'text',
-    },
   },
 }
 
@@ -51,7 +54,6 @@ export const Primary: StoryObj<ProgressBarProps> = {
     value: 0.6,
     size: 'm',
     variant: 'default',
-    width: 144,
   },
 }
 
@@ -71,7 +73,6 @@ export const Sizes: StoryObj<ProgressBarProps> = {
   args: {
     value: 0.6,
     variant: 'default',
-    width: 144,
   },
 
   argTypes: {
@@ -85,7 +86,7 @@ export const Sizes: StoryObj<ProgressBarProps> = {
 
 export const Variants: StoryObj<ProgressBarProps> = {
   render: (args) => (
-    <HStack spacing={48}>
+    <VStack spacing={16}>
       {(['default', 'overlaid'] as const).map(
         (variant: ProgressBarVariant) => (
           <ProgressBar
@@ -95,13 +96,12 @@ export const Variants: StoryObj<ProgressBarProps> = {
           />
         )
       )}
-    </HStack>
+    </VStack>
   ),
 
   args: {
     value: 0.6,
     size: 'm',
-    width: 144,
   },
 
   argTypes: {
