@@ -16,6 +16,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,5 +43,3 @@ jobs:
           publish: pnpm release
           commit: 'ci(changesets): version packages'
           title: 'ci(changesets): version packages'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
