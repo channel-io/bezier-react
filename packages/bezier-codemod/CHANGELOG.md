@@ -1,5 +1,11 @@
 # @channel.io/bezier-codemod
 
+## 0.5.1-next.4
+
+### Patch Changes
+
+- Republish through npm trusted publishing. ([#2994](https://github.com/channel-io/bezier-react/pull/2994)) by @sni-J
+
 ## 0.5.1-next.3
 
 ### Patch Changes
