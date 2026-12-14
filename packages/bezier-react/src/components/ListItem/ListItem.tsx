@@ -56,12 +56,12 @@ export const ListItem = forwardRef<HTMLElement, ListItemProps>(
 
     return (
       <Comp
-        {...(isLink && {
-          href,
-          draggable: false,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        })}
+        {...(isLink && { draggable: false })}
+        {...(isLink &&
+          (disabled
+            ? { role: 'link', 'aria-disabled': true }
+            : { href, target: '_blank', rel: 'noopener noreferrer' }))}
+        {...(!isLink && isButton && { disabled })}
         className={classNames(
           styles.ListItem,
           styles[`size-${size}`],
