@@ -1,5 +1,12 @@
 # @channel.io/bezier-react
 
+## 4.0.0-next.25
+
+### Patch Changes
+
+- Updated dependencies
+  - @channel.io/bezier-tokens@1.0.0-next.7
+
 ## 4.0.0-next.24
 
 ### Minor Changes
