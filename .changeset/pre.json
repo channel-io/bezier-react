@@ -16,6 +16,7 @@
   "changesets": [
     "beige-navigation-list",
     "beta-alignment-patch",
+    "beta-progress-bar-fill-parent",
     "beta-spinner-round-arc",
     "beta-style-fixes",
     "bright-betas-rename",
