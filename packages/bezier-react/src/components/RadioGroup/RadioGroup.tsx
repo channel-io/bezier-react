@@ -93,7 +93,7 @@ function RadioImpl<Value extends string>(
             /* @ts-ignore */
             htmlFor={id}
             typo="14"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             {children}
           </Text>

@@ -25,7 +25,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     pink: --color-text-accent-pink,
     purple: --color-text-accent-purple,
     dark-grey: --color-text-neutral-light,
-    light-grey: --color-text-neutral,
+    light-grey: --color-text-neutral-default,
   );
   $hovered-color-map: (
     blue: --color-text-accent-blue-hovered,
@@ -35,7 +35,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     green: --color-text-accent-green-hovered,
     pink: --color-text-accent-pink-hovered,
     purple: --color-text-accent-purple-hovered,
-    dark-grey: --color-text-neutral,
+    dark-grey: --color-text-neutral-default,
     light-grey: --color-icon-neutral-heavy,
   );
 
@@ -105,7 +105,7 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
   }
 
   &:where(.variant-secondary) {
-    background-color: var(--color-fill-grey);
+    background-color: var(--color-fill-grey-default);
 
   }
 

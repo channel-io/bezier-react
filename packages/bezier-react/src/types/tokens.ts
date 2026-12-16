@@ -9,8 +9,22 @@ import {
 // TODO: Change theme name constant to import from bezier-tokens
 export type ThemeName = 'light' | 'dark'
 
+type OmitReplacedColors<Tokens> = {
+  [Category in keyof Tokens]: Category extends 'color'
+    ? {
+        [Key in keyof Tokens[Category] as Tokens[Category][Key] extends {
+          deprecated: `Use ${string} instead.`
+        }
+          ? never
+          : Key]: Tokens[Category][Key]
+      }
+    : Tokens[Category]
+}
+
 export type GlobalToken = typeof tokens.global
-export type SemanticToken = typeof tokens.lightTheme | typeof tokens.darkTheme
+export type SemanticToken =
+  | OmitReplacedColors<typeof tokens.lightTheme>
+  | OmitReplacedColors<typeof tokens.darkTheme>
 
 export type FlattenGlobalToken = ExtractKeys<GlobalToken[keyof GlobalToken]>
 export type FlattenSemanticToken = ExtractKeys<

@@ -37,7 +37,7 @@ export const FormLabel = forwardRef<HTMLLabelElement, FormLabelProps>(
     const {
       help,
       bold = true,
-      color = 'text-neutral',
+      color = 'text-neutral-default',
       className,
       children,
       ...rest

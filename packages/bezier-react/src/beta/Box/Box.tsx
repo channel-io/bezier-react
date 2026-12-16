@@ -28,7 +28,7 @@ import styles from './Box.module.scss'
  *   height="100px"
  *   padding="6px"
  *   margin="6px"
- *   backgroundColor="fill-neutral"
+ *   backgroundColor="fill-neutral-default"
  * >
  *   <div>{ ... }</div>
  * </Box>

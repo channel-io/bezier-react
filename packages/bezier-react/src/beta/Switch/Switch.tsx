@@ -77,7 +77,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
             className={styles.Label}
             typo="14"
             fontWeight="400"
-            color="text-neutral"
+            color="text-neutral-default"
           >
             {children}
           </Text>

@@ -37,7 +37,7 @@ const Template: StoryFn<
   return (
     <Box
       width={800}
-      backgroundColor="surface-glass"
+      backgroundColor="surface-glass-default"
     >
       {/* @ts-ignore */}
       <ToggleButtonGroup

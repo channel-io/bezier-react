@@ -32,9 +32,9 @@ describe('SmoothCornersBox', () => {
         offsetY: 10,
         blurRadius: 10,
         spreadRadius: 10,
-        color: 'fill-neutral',
+        color: 'fill-neutral-default',
       },
-      backgroundColor: 'fill-neutral',
+      backgroundColor: 'fill-neutral-default',
       backgroundImage: 'foo/bar',
       className: 'test-class',
     })
@@ -64,7 +64,7 @@ describe('SmoothCornersBox', () => {
     ).toBe('10px')
     expect(
       computedStyle.getPropertyValue('--b-smooth-corners-box-shadow-color')
-    ).toBe('var(--color-fill-neutral)')
+    ).toBe('var(--color-fill-neutral-default)')
     expect(
       computedStyle.getPropertyValue('--b-smooth-corners-box-padding')
     ).toBe('20px')
@@ -75,7 +75,7 @@ describe('SmoothCornersBox', () => {
       computedStyle.getPropertyValue(
         '--b-smooth-corners-box-background-color'
       )
-    ).toBe('var(--color-fill-neutral)')
+    ).toBe('var(--color-fill-neutral-default)')
     expect(
       computedStyle.getPropertyValue(
         '--b-smooth-corners-box-background-image'

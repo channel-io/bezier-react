@@ -82,7 +82,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled, [aria-disabled=
     --b-beta-icon-button-background-color: var(--color-fill-neutral-light);
 
     &#{$active-selector} {
-      --b-beta-icon-button-background-color: var(--color-fill-neutral-hovered);
+      --b-beta-icon-button-background-color: var(--color-fill-neutral-default-hovered);
     }
   }
 
@@ -114,7 +114,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled, [aria-disabled=
     --b-beta-icon-button-background-color: var(
       --color-fill-neutral-transparent
     );
-    --b-beta-icon-button-box-shadow: inset 0 0 0 1px var(--color-border-neutral);
+    --b-beta-icon-button-box-shadow: inset 0 0 0 1px var(--color-border-neutral-default);
 
     &#{$active-selector} {
       --b-beta-icon-button-background-color: var(
@@ -128,7 +128,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled, [aria-disabled=
   }
 
   &:where(.variant-outlined.semantic-secondary) {
-    --b-beta-icon-button-icon-color: var(--color-icon-neutral);
+    --b-beta-icon-button-icon-color: var(--color-icon-neutral-default);
   }
 
   &:where(.variant-outlined.semantic-destructive) {
@@ -156,7 +156,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled, [aria-disabled=
   }
 
   &:where(.variant-ghost.semantic-secondary) {
-    --b-beta-icon-button-icon-color: var(--color-icon-neutral);
+    --b-beta-icon-button-icon-color: var(--color-icon-neutral-default);
   }
 
   &:where(.variant-ghost.semantic-destructive) {
@@ -181,7 +181,7 @@ $active-selector: ':where(.active, :hover):where(:not(:disabled, [aria-disabled=
   }
 
   &:where(.variant-floating.semantic-secondary) {
-    --b-beta-icon-button-icon-color: var(--color-icon-neutral);
+    --b-beta-icon-button-icon-color: var(--color-icon-neutral-default);
   }
 
   &:where(.variant-floating.semantic-destructive) {

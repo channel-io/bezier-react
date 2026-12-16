@@ -22,10 +22,10 @@ function DecorativeBox({ children }: React.PropsWithChildren<{}>) {
     <Box
       width={50}
       height={50}
-      backgroundColor="fill-neutral"
+      backgroundColor="fill-neutral-default"
       borderRadius="8"
       borderWidth={1}
-      borderColor="border-neutral"
+      borderColor="border-neutral-default"
     >
       <Text>{children}</Text>
     </Box>
@@ -35,7 +35,7 @@ function DecorativeBox({ children }: React.PropsWithChildren<{}>) {
 const Template: StoryFn<typeof HStack> = (args) => (
   <HStack
     {...args}
-    borderColor="border-neutral"
+    borderColor="border-neutral-default"
     borderWidth={1}
   >
     {range(4).map((i) => (

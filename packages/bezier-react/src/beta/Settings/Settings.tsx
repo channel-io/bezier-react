@@ -102,7 +102,7 @@ export const SettingsField = forwardRef<HTMLDivElement, SettingsFieldProps>(
               className={styles.SettingsFieldLabel}
               typo="14"
               fontWeight="500"
-              color="text-neutral"
+              color="text-neutral-default"
               truncated
             >
               {label}

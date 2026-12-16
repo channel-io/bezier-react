@@ -39,7 +39,7 @@ export const Tag = forwardRef<HTMLDivElement, TagProps>(function Tag(
       style={
         {
           ...style,
-          '--b-tag-badge-color': 'var(--color-text-neutral)',
+          '--b-tag-badge-color': 'var(--color-text-neutral-default)',
         } as CSSProperties
       }
       {...rest}

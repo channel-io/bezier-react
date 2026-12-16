@@ -28,7 +28,7 @@ import styles from './Icon.module.scss'
  * <Icon
  *   source={HeartFilledIcon}
  *   size="24"
- *   color="icon-neutral"
+ *   color="icon-neutral-default"
  * />
  * ```
  */

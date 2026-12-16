@@ -20,7 +20,7 @@
   }
 
   &:where(.variant-blue) {
-    background-color: var(--color-fill-accent-blue);
+    background-color: var(--color-fill-accent-blue-default);
 
     & :where(.Content, .Icon, .Link) {
       color: var(--color-text-accent-blue);
@@ -28,7 +28,7 @@
   }
 
   &:where(.variant-cobalt) {
-    background-color: var(--color-fill-accent-cobalt);
+    background-color: var(--color-fill-accent-cobalt-default);
 
     & :where(.Content, .Icon, .Link) {
       color: var(--color-text-accent-cobalt);
@@ -36,7 +36,7 @@
   }
 
   &:where(.variant-green) {
-    background-color: var(--color-fill-accent-green);
+    background-color: var(--color-fill-accent-green-default);
 
     & :where(.Content, .Icon, .Link) {
       color: var(--color-text-accent-green);
@@ -44,7 +44,7 @@
   }
 
   &:where(.variant-orange) {
-    background-color: var(--color-fill-accent-orange);
+    background-color: var(--color-fill-accent-orange-default);
 
     & :where(.Content, .Icon, .Link) {
       color: var(--color-text-accent-orange);
@@ -52,7 +52,7 @@
   }
 
   &:where(.variant-red) {
-    background-color: var(--color-fill-accent-red);
+    background-color: var(--color-fill-accent-red-default);
 
     & :where(.Content, .Icon, .Link) {
       color: var(--color-text-accent-red);

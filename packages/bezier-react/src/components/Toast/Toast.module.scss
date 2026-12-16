@@ -110,7 +110,7 @@
   }
 
   &:where(.appearance-info) {
-    color: var(--color-text-neutral);
+    color: var(--color-text-neutral-default);
   }
 }
 
@@ -121,7 +121,7 @@
 
   margin: 3px 6px;
 
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
 }
 
 .EllipsisableContent {
@@ -145,7 +145,7 @@
   border-radius: var(--radius-12);
 
   &:hover {
-    color: var(--color-text-neutral);
+    color: var(--color-text-neutral-default);
     background-color: var(--color-fill-neutral-light);
   }
 }

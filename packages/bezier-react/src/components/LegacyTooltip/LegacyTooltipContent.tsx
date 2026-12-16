@@ -151,7 +151,7 @@ export const LegacyTooltipContent: React.FC<LegacyTooltipContentProps> = ({
           {...rest}
         >
           <Text
-            color="text-neutral"
+            color="text-neutral-default"
             truncated={20}
             typo="13"
           >

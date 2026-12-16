@@ -1,5 +1,5 @@
 .TextArea {
-  --b-beta-text-area-background-color: var(--color-fill-grey);
+  --b-beta-text-area-background-color: var(--color-fill-grey-default);
 
   resize: none;
 
@@ -12,7 +12,7 @@
   font-size: 14px;
   font-weight: 400;
   line-height: 18px;
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 

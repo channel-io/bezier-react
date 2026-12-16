@@ -156,7 +156,7 @@
 
   &:where([data-checked]) {
     cursor: default;
-    color: var(--color-text-neutral);
+    color: var(--color-text-neutral-default);
   }
 
   &:where(:not([data-checked])) {

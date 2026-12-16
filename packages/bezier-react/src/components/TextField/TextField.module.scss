@@ -7,7 +7,7 @@
   height: 100%;
   padding: 0;
 
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
 
   background-color: transparent;
   border: none;
@@ -36,7 +36,7 @@
   height: var(--b-form-field-size);
   padding: 0 12px;
 
-  background-color: var(--color-fill-grey);
+  background-color: var(--color-fill-grey-default);
   border-radius: var(--radius-8);
 
   transition:
