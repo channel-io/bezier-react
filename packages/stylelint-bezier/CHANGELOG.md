@@ -1,5 +1,12 @@
 # @channel.io/stylelint-bezier
 
+## 0.4.0-next.10
+
+### Patch Changes
+
+- Updated dependencies
+  - @channel.io/bezier-tokens@1.0.0-next.8
+
 ## 0.4.0-next.9
 
 ### Patch Changes
