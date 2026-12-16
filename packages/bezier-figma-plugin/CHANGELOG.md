@@ -1,5 +1,12 @@
 # bezier-figma-plugin
 
+## 0.7.31-next.29
+
+### Patch Changes
+
+- Updated dependencies
+  - @channel.io/bezier-react@4.0.0-next.27
+
 ## 0.7.31-next.28
 
 ### Patch Changes
