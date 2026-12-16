@@ -15,7 +15,9 @@ import type {
 import styles from './BaseGroupLabel.module.scss'
 
 function getTextColor(variant: BaseGroupLabelVariant) {
-  return variant === 'neutral-dark' ? 'text-neutral' : 'text-neutral-lighter'
+  return variant === 'neutral-dark'
+    ? 'text-neutral-default'
+    : 'text-neutral-lighter'
 }
 
 export const BaseGroupLabel = forwardRef<HTMLDivElement, BaseGroupLabelProps>(

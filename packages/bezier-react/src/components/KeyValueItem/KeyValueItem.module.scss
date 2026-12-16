@@ -72,7 +72,7 @@
   flex: 1;
 
   /* To avoid inheritance issues with the internal `Text` color */
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
 }
 
 .ItemAction {

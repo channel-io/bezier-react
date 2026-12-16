@@ -16,6 +16,9 @@
   "changesets": [
     "beige-navigation-list",
     "beta-alignment-patch",
+    "beta-progress-bar-fill-parent",
+    "beta-spinner-round-arc",
+    "beta-style-fixes",
     "bright-betas-rename",
     "bundle-styled-syntax",
     "calm-poets-visit",
@@ -61,6 +64,7 @@
     "tender-falcons-taste",
     "theme-fallback-system-dark",
     "touchable-hover-list-base-item",
+    "trusted-publishing-first-publish",
     "twelve-tags-wave",
     "twenty-books-shout",
     "v3-token-codemod",

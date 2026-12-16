@@ -48,7 +48,7 @@ export const Select = forwardRef<SelectRef, SelectProps>(function Select(
     rightContent,
     iconColor = 'text-neutral-lighter',
     text,
-    textColor = 'text-neutral',
+    textColor = 'text-neutral-default',
     withoutChevron = false,
     dropdownStyle,
     dropdownClassName,

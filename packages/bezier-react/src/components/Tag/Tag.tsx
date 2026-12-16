@@ -54,7 +54,7 @@ export const Tag = memo(
           <BaseTagBadgeText
             size={size}
             marginHorizontal={2}
-            color="text-neutral"
+            color="text-neutral-default"
           >
             {children}
           </BaseTagBadgeText>

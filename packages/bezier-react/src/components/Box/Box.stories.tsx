@@ -21,7 +21,7 @@ export const Primary: StoryObj<typeof Box> = {
     backgroundColor: 'fill-neutral-light',
     borderRadius: '8',
     borderWidth: '1px',
-    borderColor: 'border-neutral',
+    borderColor: 'border-neutral-default',
   },
 }
 

@@ -25,7 +25,7 @@ function DecorativeBox({ children }: React.PropsWithChildren<{}>) {
       backgroundColor="fill-neutral-light"
       borderRadius="8"
       borderWidth={1}
-      borderColor="border-neutral"
+      borderColor="border-neutral-default"
     >
       <Text>{children}</Text>
     </Box>

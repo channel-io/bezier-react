@@ -31,7 +31,7 @@ const Template: StoryFn<ToggleButtonCompositionType> = ({
     <Center
       width="25vw"
       height="15vh"
-      backgroundColor="surface-glass"
+      backgroundColor="surface-glass-default"
     >
       <ToggleEmojiButtonGroup
         defaultValue="blush"

@@ -6,7 +6,6 @@ import * as React from 'react'
 import classNames from 'classnames'
 
 import { clamp } from '~/src/utils/number'
-import { cssDimension } from '~/src/utils/style'
 
 import { type ProgressBarProps } from './ProgressBar.types'
 
@@ -27,7 +26,6 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       className,
       size = 'm',
       variant = 'default',
-      width = 144,
       value = 0,
       ...rest
     },
@@ -39,7 +37,6 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       <div
         style={
           {
-            '--b-beta-progress-bar-width': cssDimension(width),
             '--b-beta-progress-bar-value': clampedValue,
             ...style,
           } as React.CSSProperties

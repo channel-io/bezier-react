@@ -26,27 +26,27 @@
 
   &:where(.variant-blue) {
     --b-beta-banner-color: var(--color-text-accent-blue);
-    --b-beta-banner-background-color: var(--color-fill-accent-blue);
+    --b-beta-banner-background-color: var(--color-fill-accent-blue-default);
   }
 
   &:where(.variant-cobalt) {
     --b-beta-banner-color: var(--color-text-accent-cobalt);
-    --b-beta-banner-background-color: var(--color-fill-accent-cobalt);
+    --b-beta-banner-background-color: var(--color-fill-accent-cobalt-default);
   }
 
   &:where(.variant-green) {
     --b-beta-banner-color: var(--color-text-accent-green);
-    --b-beta-banner-background-color: var(--color-fill-accent-green);
+    --b-beta-banner-background-color: var(--color-fill-accent-green-default);
   }
 
   &:where(.variant-orange) {
     --b-beta-banner-color: var(--color-text-accent-orange);
-    --b-beta-banner-background-color: var(--color-fill-accent-orange);
+    --b-beta-banner-background-color: var(--color-fill-accent-orange-default);
   }
 
   &:where(.variant-red) {
     --b-beta-banner-color: var(--color-text-accent-red);
-    --b-beta-banner-background-color: var(--color-fill-accent-red);
+    --b-beta-banner-background-color: var(--color-fill-accent-red-default);
   }
 
   & + & {

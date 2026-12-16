@@ -23,7 +23,7 @@
   }
 
   &:where(.variant-green-alt) {
-    background-color: var(--color-fill-absolute-white);
+    background-color: var(--color-fill-absolute-white-default);
   }
 
   &:where(.variant-green, .variant-green-alt) .ProgressBarActive {

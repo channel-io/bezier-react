@@ -257,7 +257,7 @@ function ModalHeaderTitle({
       as="h2"
       typo={getTitleTypo(size)}
       bold
-      color="text-neutral"
+      color="text-neutral-default"
     >
       {children}
     </Text>
@@ -349,7 +349,7 @@ export const ModalHeader = forwardRef<HTMLElement, ModalHeaderProps>(
             <AlphaDialogPrimitiveDescription asChild>
               <Text
                 as="p"
-                color="text-neutral"
+                color="text-neutral-default"
                 typo="15"
               >
                 {description}

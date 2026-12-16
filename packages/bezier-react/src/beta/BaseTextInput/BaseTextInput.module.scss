@@ -17,7 +17,7 @@
   height: var(--b-beta-text-input-height);
   padding: 0 12px;
 
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
 
   background-color: var(--b-beta-text-input-background-color);
   border-radius: var(--b-beta-text-input-radius);
@@ -70,7 +70,7 @@
   font-size: var(--b-beta-text-input-font-size);
   font-weight: 400;
   line-height: var(--b-beta-text-input-line-height);
-  color: var(--color-text-neutral);
+  color: var(--color-text-neutral-default);
   text-overflow: ellipsis;
   letter-spacing: var(--b-beta-text-input-letter-spacing);
   white-space: nowrap;

@@ -1,5 +1,29 @@
 # @channel.io/bezier-react
 
+## 4.0.0-next.26
+
+### Major Changes
+
+- Remove the `width` prop from beta `ProgressBar`. The bar now fills its parent; a bar without `width` was 144px wide before. To set the bar's width, put it in a box with a set width. In a flex row beside other content, the bar takes the row's width as its flex basis and squeezes that content, whatever the row's width, so put the bar in a box with a set width there too. ([#2958](https://github.com/channel-io/bezier-react/pull/2958)) by @sni-J
+  The beta migration codemod no longer adds `width={36}` to root `ProgressBar`; it reports each root bar and any `width` left on a beta bar for manual review instead.
+
+## 4.0.0-next.25
+
+### Patch Changes
+
+- Updated dependencies
+  - @channel.io/bezier-tokens@1.0.0-next.7
+
+## 4.0.0-next.24
+
+### Minor Changes
+
+- Reimplement beta `Spinner` with SVG so the arc has round caps. The default color is now `fill-neutral-heavy` (was `icon-neutral`), the stroke eases off at larger sizes (36: 4.25px, 42/48: 4.5px), and the rotation slows down under `prefers-reduced-motion`. ([#2949](https://github.com/channel-io/bezier-react/pull/2949)) by @minkyungsi
+
+### Patch Changes
+
+- Align beta component styles with the latest design: label weights for Checkbox, RadioGroup, Switch, Badge and Tag (400), SegmentedControl and Tabs text (500), outlined primary Button text color, Tabs indicator and spacing, and Badge/Tag xs padding. ([#2948](https://github.com/channel-io/bezier-react/pull/2948)) by @minkyungsi
+
 ## 4.0.0-next.23
 
 ### Patch Changes
