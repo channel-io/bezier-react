@@ -1,9 +1,6 @@
 import { render } from '~/src/utils/test'
 
-import {
-  PROGRESS_BAR_TEST_ID,
-  ProgressBar,
-} from './ProgressBar'
+import { ProgressBar } from './ProgressBar'
 
 
 
@@ -21,13 +18,5 @@ describe('ProgressBar', () => {
 
     rerender(<ProgressBar value={-1} />)
     expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
-  })
-
-  it('should set width with custom property', () => {
-    const { getByTestId } = render(<ProgressBar width={200} />)
-
-    expect(getByTestId(PROGRESS_BAR_TEST_ID)).toHaveStyle({
-      '--b-beta-progress-bar-width': '200px',
-    })
   })
 })

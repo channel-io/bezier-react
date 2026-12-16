@@ -10,7 +10,7 @@ on:
 jobs:
   generate-svg:
     name: Generate changeset and PR description
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-public
     env:
       GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
     steps:
