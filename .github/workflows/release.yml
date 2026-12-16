@@ -8,14 +8,49 @@ on:
       - v4
 
 jobs:
-  release:
-    name: Release
-    environment: npm-release
+  version:
+    name: Version
     if: github.repository == 'channel-io/bezier-react'
     runs-on: ubuntu-latest-public
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.0.7
+        with:
+          version: 11.24.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create release Pull Request
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          commit: 'ci(changesets): version packages'
+          title: 'ci(changesets): version packages'
+
+  publish:
+    name: Publish
+    needs: version
+    if: needs.version.outputs.hasChangesets == 'false'
+    environment: npm-release
+    runs-on: ubuntu-latest-public
+    permissions:
+      contents: write
       id-token: write
     steps:
       - name: Checkout
@@ -35,11 +70,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Create release Pull Request or publish to NPM
-        id: changesets
+      - name: Publish to npm
         uses: changesets/action@v1
         with:
-          version: pnpm version-packages
           publish: pnpm release
-          commit: 'ci(changesets): version packages'
-          title: 'ci(changesets): version packages'
