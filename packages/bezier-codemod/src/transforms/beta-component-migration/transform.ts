@@ -1408,6 +1408,13 @@ function reportKnownIncompatibilities(
       'Choose a beta source size and semantic color after visual review; legacy s is near 30 and m is near 48.'
     )
   )
+  report(
+    ['ProgressBar'],
+    'width',
+    'ProgressBar',
+    'beta ProgressBar removes width and fills its parent.',
+    'Remove width; put the bar in a box with a set width when it must not fill its parent.'
+  )
   reportValues(
     ['ProgressBar'],
     'variant',
@@ -1478,25 +1485,41 @@ function addManualImportDiagnostics(
     })
 }
 
-function preserveProgressBarWidth(
+function reportProgressBarDefaultWidth(
   sourceFile: SourceFile,
   bindings: ImportedBinding[],
-  changes: MigrationChange[]
+  diagnostics: MigrationDiagnostic[]
 ) {
   getJsxOpenings(
     sourceFile,
     localNamesForModule(bindings, ['ProgressBar'], ROOT_MODULE)
   ).forEach((progressBar) => {
-    if (!getAttribute(progressBar, 'width')) {
-      changes.push(
-        createChange(sourceFile, progressBar, {
-          code: 'default-preserved',
+    if (getAttribute(progressBar, 'width')) {
+      return
+    }
+    if (progressBar.getAttributes().some(Node.isJsxSpreadAttribute)) {
+      diagnostics.push(
+        createDiagnostic(sourceFile, progressBar, {
+          code: 'manual-component-migration',
           component: 'ProgressBar',
-          message: 'Added width={36} to preserve the legacy default width.',
+          message:
+            'ProgressBar props come from a spread that may set width; beta ProgressBar has no width and fills its parent. Without width, the legacy bar was 36px wide.',
+          suggestion:
+            'Remove width from the spread props; put the bar in a box with a set width when it must not fill its parent.',
         })
       )
-      progressBar.addAttribute({ name: 'width', initializer: '{36}' })
+      return
     }
+    diagnostics.push(
+      createDiagnostic(sourceFile, progressBar, {
+        code: 'manual-component-migration',
+        component: 'ProgressBar',
+        message:
+          'Legacy ProgressBar defaulted to 36px wide; beta ProgressBar fills its parent.',
+        suggestion:
+          'Put the bar in a box with a set width if it must stay 36px wide.',
+      })
+    )
   })
 }
 
@@ -1713,7 +1736,7 @@ const transform = (sourceFile: SourceFile): BetaComponentMigrationResult => {
   transformTabs(sourceFile, bindings, diagnostics, changes)
   transformForm(sourceFile, bindings, diagnostics, changes)
   transformTypedObjects(sourceFile, bindings, diagnostics, changes)
-  preserveProgressBarWidth(sourceFile, bindings, changes)
+  reportProgressBarDefaultWidth(sourceFile, bindings, diagnostics)
   reportKnownIncompatibilities(sourceFile, bindings, diagnostics)
   addManualImportDiagnostics(sourceFile, bindings, diagnostics)
   moveImportsToBeta(sourceFile, diagnostics, changes)
