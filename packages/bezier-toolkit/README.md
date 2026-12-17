@@ -38,10 +38,19 @@ yarn add --exact @channel.io/bezier-react@next @channel.io/bezier-icons@next
 yarn add --dev --exact @channel.io/bezier-toolkit@next
 ```
 
+Collect every component and token a task needs first, then fetch them in one
+call. Each extra call costs an agent a full request.
+
+```sh
+yarn bezier get Modal Button Tabs
+yarn bezier get-token surface text-neutral
+yarn bezier batch 'get Modal Button' 'get-token surface' 'migrate Banner'
+```
+
 ```sh
 yarn bezier lookup Tabs
 yarn bezier get Button Composition Anti-patterns
-yarn bezier get-token surface
+yarn bezier plan '팀원 초대 모달의 하단 버튼 2개'
 yarn bezier migrate 'Banner(alt)'
 yarn bezier batch 'get Tabs' 'get-token fill-neutral' 'migrate FormControl'
 yarn bezier doctor
@@ -109,9 +118,18 @@ still returns the manifest API with `guideStatus: "not_shipped"`.
 the token manifest and the CSS variables listed in `llms/react/tokens.txt`.
 A miss returns real candidates instead of guessing.
 
-`batch` runs several lookups in one process and prints an array. Agents
-should prefer it when they need more than one lookup: it saves a tool call
-per lookup.
+`get` and `get-token` take several names. In `get Modal Button Composition`,
+words that name an installed component are components, and the rest are
+sections for each of them.
+
+`plan '<task>'` picks the components a task sentence names or describes (the
+`검색어` row of each shipped guide) and returns them with their guides. In a
+batch, a component that several plans pick is returned once.
+
+`batch` runs several lookups in one process and prints an array. An agent
+pays for every request, not for every lookup, so it should gather what the
+whole task needs and send one `batch` (or one multi-name `get`) instead of a
+lookup per step.
 
 ## MCP mode
 

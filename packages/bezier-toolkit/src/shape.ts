@@ -43,20 +43,30 @@ function shortProp(prop: Json) {
   }
 }
 
-/** The react guide's interface section repeats the manifest props. */
-function withoutInterface(implementation: unknown) {
+/**
+ * The react guide's interface section has one table per part. The root
+ * component's table repeats the manifest props, so it is dropped. The tables
+ * of the other parts (ModalFooter in the Modal guide) stay: the manifest
+ * props of `get Modal` do not include them.
+ */
+function withoutRootInterface(implementation: unknown, name: unknown) {
   if (typeof implementation !== 'string') return implementation
   const firstSection = implementation.search(/^## /m)
   const head =
-    firstSection === -1
-      ? implementation
-      : implementation.slice(0, firstSection)
-  return [
-    head.trimEnd(),
-    ...splitSections(implementation)
-      .filter(({ title }) => !title.startsWith('인터페이스'))
-      .map(({ title, body }) => `## ${title}\n${body}`),
-  ].join('\n\n')
+    firstSection === -1 ? implementation : implementation.slice(0, firstSection)
+  const sections = splitSections(implementation).flatMap(({ title, body }) => {
+    if (!title.startsWith('인터페이스')) return [`## ${title}\n${body}`]
+    const parts = body
+      .split(/^### /m)
+      .slice(1)
+      .filter((part) => part.split('\n', 1)[0].trim() !== name)
+    return parts.length > 0
+      ? [
+          `## ${title}\n${parts.map((part) => `### ${part.trimEnd()}`).join('\n\n')}`,
+        ]
+      : []
+  })
+  return [head.trimEnd(), ...sections].join('\n\n')
 }
 
 function shapeOne(tool: Command['tool'], result: unknown): unknown {
@@ -88,11 +98,13 @@ function shapeOne(tool: Command['tool'], result: unknown): unknown {
       manifest: {
         exportPath: manifest.exportPath,
         props: ((manifest.props as Json[] | undefined) ?? [])
-          .filter((prop) => !['className', 'style', 'as'].includes(String(prop.name)))
+          .filter(
+            (prop) => !['className', 'style', 'as'].includes(String(prop.name))
+          )
           .map(shortProp),
         semantics: manifest.semantics,
       },
-      implementation: withoutInterface(value.implementation),
+      implementation: withoutRootInterface(value.implementation, value.name),
     })
   }
   return prune(value)
@@ -113,14 +125,17 @@ function text(tool: Command['tool'], value: unknown): string {
     const props = ((manifest.props as Json[] | undefined) ?? []).map(
       (prop) =>
         `- ${prop.name}${prop.required ? ' (required)' : ''}: ${
-          Array.isArray(prop.values) ? (prop.values as unknown[]).join(' | ') : prop.type
+          Array.isArray(prop.values)
+            ? (prop.values as unknown[]).join(' | ')
+            : prop.type
         }${prop.default !== undefined ? ` = ${prop.default}` : ''}`
     )
     const guide = ((item.guide as Json[] | undefined) ?? []).map(
       (section) => `## ${section.title}\n${section.body}`
     )
     const migrations = ((item.migrations as Json[] | undefined) ?? []).map(
-      (row) => `- ${row.from} → ${(row.to as string[] | undefined)?.join(', ') || '없음'} (${row.kind})`
+      (row) =>
+        `- ${row.from} → ${(row.to as string[] | undefined)?.join(', ') || '없음'} (${row.kind})`
     )
     return [
       `# ${item.name}${manifest.exportPath ? ` (${manifest.exportPath})` : ''}`,

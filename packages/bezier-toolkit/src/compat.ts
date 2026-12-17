@@ -88,14 +88,12 @@ function matchesComparator(
 export function satisfies(version: string, range: string): boolean | null {
   const parsed = parse(version)
   if (!parsed) return null
-  const results = range
-    .split('||')
-    .map((part) =>
-      part
-        .trim()
-        .split(/\s+/)
-        .map((comparator) => matchesComparator(parsed, comparator))
-    )
+  const results = range.split('||').map((part) =>
+    part
+      .trim()
+      .split(/\s+/)
+      .map((comparator) => matchesComparator(parsed, comparator))
+  )
   if (results.flat().includes(null)) return null
   return results.some((part) => part.every(Boolean))
 }

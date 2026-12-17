@@ -44,6 +44,10 @@ export function readShipped(
   return path && existsSync(path) ? readFileSync(path, 'utf8') : null
 }
 
+/** `NavigationList` → `navigation-list.txt`, the file name in the llms bundle. */
+export const componentFile = (name: string) =>
+  `${name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.txt`
+
 export function splitSections(text: string): GuideSection[] {
   return text
     .split(/^## /m)
@@ -77,7 +81,7 @@ export function getComponent(
       : { found: false as const, query: name, candidates }
   }
 
-  const file = `${entity.name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.txt`
+  const file = componentFile(entity.name)
   const design = readShipped(catalog, 'components', file)
   const implementation = readShipped(catalog, 'react', 'components', file)
   const wanted = sections.map((title) => title.toLocaleLowerCase('en-US'))

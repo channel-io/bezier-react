@@ -44,9 +44,7 @@ export function findMigrations(
   rawName: string
 ): Migration[] {
   const query = normalized(
-    rawName
-      .replace(/^\s*var\((.*)\)\s*$/, '$1')
-      .replace(/^-+/, '')
+    rawName.replace(/^\s*var\((.*)\)\s*$/, '$1').replace(/^-+/, '')
   )
   if (!query) return []
   const exported = new Set(

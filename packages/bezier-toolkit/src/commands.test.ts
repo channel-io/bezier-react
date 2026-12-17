@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { clearCatalogCache, loadInstalledCatalog } from './catalog.js'
 import { runCli } from './cli-core.js'
-import { runCommand } from './commands.js'
+import { expandCommands, parseCommand, runCommand } from './commands.js'
 import { fixtureConsumer } from './test-utils.js'
 import type { BezierCatalog } from './types.js'
 
@@ -12,6 +12,7 @@ const TABS_GUIDE = `# Tabs
 | 항목 | 값 |
 | --- | --- |
 | id | \`tabs\` |
+| 검색어 | 탭, tab |
 
 ## Overview
 
@@ -161,6 +162,40 @@ describe('shared lookup commands', () => {
     expect(cli(root, ['get-token', 'missing']).code).toBe(2)
   })
 
+  it('takes several names in one get or get-token and keeps the rest as sections', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const catalog = catalogOf(root)
+    expect(parseCommand(['get-token', 'new', 'fill-neutral'])).toEqual([
+      { tool: 'get_token', name: 'new' },
+      { tool: 'get_token', name: 'fill-neutral' },
+    ])
+    expect(
+      expandCommands(catalog, [
+        { tool: 'get', name: 'Tabs', sections: ['tabs', 'Composition'] },
+      ])
+    ).toEqual([{ tool: 'get', name: 'Tabs', sections: ['Composition'] }])
+    const { output } = cli(root, ['get-token', 'new', 'fill-neutral'])
+    expect(output).toMatchObject([
+      { found: true, cssVar: '--color-new' },
+      { found: true, cssVar: '--color-fill-neutral' },
+    ])
+  })
+
+  it('plans the components a task sentence names or describes, and returns them', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    expect(
+      cli(root, ['plan', '위쪽 탭으로 영역을 나눈다']).output
+    ).toMatchObject([
+      { found: true, components: ['Tabs'] },
+      { found: true, name: 'Tabs' },
+    ])
+    expect(cli(root, ['plan', '바탕색 CSS 변수']).output).toMatchObject({
+      found: false,
+    })
+  })
+
   it('treats a manifest-only token as a miss when the CSS list ships', () => {
     const root = fixtureConsumer()
     shipLlms(root)
@@ -204,11 +239,13 @@ describe('shared lookup commands', () => {
     expect(
       runCommand(catalog, { tool: 'migrate', name: 'color.old' })
     ).toMatchObject({
-      migrations: [{ to: ['color.new'], kind: 'deprecated', source: 'manifest' }],
+      migrations: [
+        { to: ['color.new'], kind: 'deprecated', source: 'manifest' },
+      ],
     })
-    expect(runCommand(catalog, { tool: 'migrate', name: 'Nope' })).toMatchObject(
-      { found: false, note: 'No migration lists this name.' }
-    )
+    expect(
+      runCommand(catalog, { tool: 'migrate', name: 'Nope' })
+    ).toMatchObject({ found: false, note: 'No migration lists this name.' })
   })
 
   it('attaches migrations to get, for a missing old name and a split usage', () => {
@@ -216,10 +253,12 @@ describe('shared lookup commands', () => {
     shipLlms(root)
     const catalog = catalogOf(root)
 
-    expect(runCommand(catalog, { tool: 'get', name: 'TabItem' })).toMatchObject({
-      found: false,
-      migrations: [{ to: ['Tabs'] }],
-    })
+    expect(runCommand(catalog, { tool: 'get', name: 'TabItem' })).toMatchObject(
+      {
+        found: false,
+        migrations: [{ to: ['Tabs'] }],
+      }
+    )
     expect(runCommand(catalog, { tool: 'get', name: 'Tabs' })).toMatchObject({
       found: true,
       migrations: [{ from: 'Tabs(scroll)' }],
@@ -231,12 +270,40 @@ describe('shared lookup commands', () => {
     ])
   })
 
+  it('drops only the root table of the react interface section in short output', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    writeFileSync(
+      join(
+        root,
+        'node_modules',
+        '@channel.io',
+        'bezier-react',
+        'llms',
+        'react',
+        'components',
+        'tabs.txt'
+      ),
+      '# Tabs · react\n\n## 인터페이스\n\n### Tabs\n\n| `value` |\n\n### TabList\n\n| `scrollable` |\n\n## 예시\n\nok\n'
+    )
+    const { implementation } = cli(root, ['get', 'Tabs']).output
+    expect(implementation).toContain('### TabList')
+    expect(implementation).toContain('## 예시')
+    expect(implementation).not.toContain('### Tabs\n')
+  })
+
   it('prints short one-line JSON by default and the full object with --verbose', () => {
     const root = fixtureConsumer()
     shipLlms(root)
     const raw = (args: string[]) => {
       let stdout = ''
-      runCli(args, { cwd: root, stdout: (value) => { stdout += value }, stderr: () => {} })
+      runCli(args, {
+        cwd: root,
+        stdout: (value) => {
+          stdout += value
+        },
+        stderr: () => {},
+      })
       return stdout
     }
 
@@ -246,9 +313,18 @@ describe('shared lookup commands', () => {
       found: true,
       query: 'MagicIcon',
       exact: true,
-      matches: [{ kind: 'icon', name: 'AiIcon', aliases: ['MagicIcon'], componentName: 'AiIcon' }],
+      matches: [
+        {
+          kind: 'icon',
+          name: 'AiIcon',
+          aliases: ['MagicIcon'],
+          componentName: 'AiIcon',
+        },
+      ],
     })
-    expect(JSON.parse(raw(['lookup', 'MagicIcon', '--verbose']))).toHaveProperty('cacheKey')
+    expect(
+      JSON.parse(raw(['lookup', 'MagicIcon', '--verbose']))
+    ).toHaveProperty('cacheKey')
     expect(JSON.parse(raw(['get', 'Tabs', '--fields', 'migrations']))).toEqual({
       found: true,
       name: 'Tabs',
@@ -257,6 +333,12 @@ describe('shared lookup commands', () => {
     expect(raw(['get', 'Tabs', '--format', 'text'])).toMatch(
       /^# Tabs\n## Overview\nSwitch related areas[\s\S]*## migrations\n- Tabs\(scroll\) → Tabs, ScrollTabs/
     )
-    expect(runCli(['get', 'Tabs', '--format', 'yaml'], { cwd: root, stdout: () => {}, stderr: () => {} })).toBe(1)
+    expect(
+      runCli(['get', 'Tabs', '--format', 'yaml'], {
+        cwd: root,
+        stdout: () => {},
+        stderr: () => {},
+      })
+    ).toBe(1)
   })
 })

@@ -1,20 +1,25 @@
 import { resolve } from 'node:path'
 
 import { loadInstalledCatalog } from './catalog.js'
-import { parseCommand, runCommand } from './commands.js'
+import { expandCommands, parseCommand, runCommand } from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
 import { serveMcp } from './mcp.js'
 import { type OutputFormat, type ShapeOptions, render } from './shape.js'
 
-const HELP = `Usage: bezier <command> [options]
+const HELP = `Collect every component and token the task needs first, then fetch them in one call:
+  bezier get Modal Button Tabs    bezier get-token surface text-neutral
+  bezier batch 'get Modal Button' 'get-token surface' 'migrate Banner'
+
+Usage: bezier <command> [options]
 
 Commands:
   lookup <query>            Search installed component, icon, and token manifests
-  get <name> [section...]   Component API, design guide, and react guide
-  get-token <name>          Resolve a token; a miss lists real candidates
+  get <name...> [section...] Component API, design guide, and react guide, for one or more components
+  get-token <name...>       Resolve tokens; a miss lists real candidates
   migrate <old name>        What replaces an old name, and whether it is installed
-  batch '<cmd>' ...         Run several lookup/get/get-token/migrate commands at once
+  plan '<task>'             Pick the components a task sentence needs and return them all
+  batch '<cmd>' ...         Run several lookup/get/get-token/migrate/plan commands at once
   mcp                       Serve the same lookups as an MCP server over stdio
   doctor                    Diagnose package, schema, Node, and lockfile compatibility
   version                   Print Toolkit and installed Bezier package versions
@@ -65,7 +70,10 @@ function outputOptions(args: string[]) {
   if (value !== 'json' && value !== 'text') return { options: null, args }
   const options: ShapeOptions = {
     format: value as OutputFormat,
-    fields: (fields.value ?? '').split(',').map((field) => field.trim()).filter(Boolean),
+    fields: (fields.value ?? '')
+      .split(',')
+      .map((field) => field.trim())
+      .filter(Boolean),
     verbose: verbose.value !== null,
   }
   return { options, args: verbose.args }
@@ -92,7 +100,9 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
   }
   const output = outputOptions(parsed.args)
   if (!output.options) {
-    io.stderr(json({ error: 'invalid_format', message: '--format is json or text.' }))
+    io.stderr(
+      json({ error: 'invalid_format', message: '--format is json or text.' })
+    )
     return 1
   }
   const options = output.options
@@ -162,15 +172,15 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     return 0
   }
 
-  const batch = command === 'batch'
-  // `lookup` keeps its own output below; batch accepts it as an alias of search.
-  const commands = (
-    batch ? args.map((line) => line.trim().split(/\s+/)) : [[command, ...args]]
+  // `lookup` keeps its own output above; batch accepts it as an alias of search.
+  const parsedLines = (
+    command === 'batch'
+      ? args.map((line) => line.trim().split(/\s+/))
+      : [[command, ...args]]
   ).map(([verb, ...rest]) =>
     parseCommand([verb === 'lookup' ? 'search' : verb, ...rest])
   )
-  const valid = commands.filter((parsedCommand) => parsedCommand !== null)
-  if (valid.length === 0 || valid.length !== commands.length) {
+  if (parsedLines.length === 0 || parsedLines.some((line) => line === null)) {
     io.stderr(json({ error: 'unknown_command', command }))
     return 1
   }
@@ -179,9 +189,15 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     io.stderr(json({ error: 'catalog_unavailable', issues: loaded.issues }))
     return 1
   }
+  const valid = expandCommands(
+    loaded.catalog,
+    parsedLines.flatMap((line) => line ?? [])
+  )
   const results = valid.map((parsedCommand) =>
     runCommand(loaded.catalog, parsedCommand)
   )
-  io.stdout(render(valid, results, batch, options))
+  io.stdout(
+    render(valid, results, command === 'batch' || valid.length > 1, options)
+  )
   return results.every((result) => result.found) ? 0 : 2
 }
