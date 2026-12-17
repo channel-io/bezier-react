@@ -1,0 +1,153 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { clearCatalogCache, loadInstalledCatalog } from './catalog.js'
+import { runCli } from './cli-core.js'
+import { runCommand } from './commands.js'
+import { fixtureConsumer } from './test-utils.js'
+import type { BezierCatalog } from './types.js'
+
+const TABS_GUIDE = `# Tabs
+
+| 항목 | 값 |
+| --- | --- |
+| id | \`tabs\` |
+
+## Overview
+
+Switch related areas without leaving the screen.
+
+## Composition
+
+Put TabList before TabContent.
+`
+
+function shipLlms(root: string) {
+  const reactRoot = join(root, 'node_modules', '@channel.io', 'bezier-react')
+  mkdirSync(join(reactRoot, 'llms', 'react', 'components'), { recursive: true })
+  mkdirSync(join(reactRoot, 'llms', 'components'), { recursive: true })
+  writeFileSync(join(reactRoot, 'llms', 'components', 'tabs.txt'), TABS_GUIDE)
+  writeFileSync(
+    join(reactRoot, 'llms', 'react', 'components', 'tabs.txt'),
+    '# Tabs · react\n'
+  )
+  writeFileSync(
+    join(reactRoot, 'llms', 'react', 'tokens.txt'),
+    '# 색 토큰\n\n--color-fill-neutral\n--color-new\n'
+  )
+}
+
+function catalogOf(root: string): BezierCatalog {
+  const loaded = loadInstalledCatalog(root)
+  if (!loaded.ok) throw new Error('fixture catalog failed to load')
+  return loaded.catalog
+}
+
+function cli(root: string, args: string[]) {
+  let stdout = ''
+  const code = runCli(args, {
+    cwd: root,
+    stdout: (value) => {
+      stdout += value
+    },
+    stderr: () => {},
+  })
+  return { code, output: JSON.parse(stdout) }
+}
+
+describe('shared lookup commands', () => {
+  beforeEach(() => clearCatalogCache())
+
+  it('returns the shipped guide, narrowed to the requested sections', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const catalog = catalogOf(root)
+
+    expect(runCommand(catalog, { tool: 'get', name: 'tabs' })).toMatchObject({
+      found: true,
+      name: 'Tabs',
+      guideStatus: 'shipped',
+      guide: [{ title: 'Overview' }, { title: 'Composition' }],
+      implementation: '# Tabs · react\n',
+    })
+    expect(
+      runCommand(catalog, { tool: 'get', name: 'Tabs', sections: ['compo'] })
+    ).toMatchObject({
+      guide: [{ title: 'Composition', body: 'Put TabList before TabContent.' }],
+      implementation: null,
+    })
+  })
+
+  it('reports a package without the llms bundle instead of failing', () => {
+    const catalog = catalogOf(fixtureConsumer())
+    expect(runCommand(catalog, { tool: 'get', name: 'Tabs' })).toMatchObject({
+      found: true,
+      guide: null,
+      guideStatus: 'not_shipped',
+    })
+    expect(runCommand(catalog, { tool: 'get', name: 'Tab' })).toEqual({
+      found: false,
+      query: 'Tab',
+      candidates: ['Tabs'],
+    })
+  })
+
+  it('resolves tokens with or without the prefix and lists candidates on a miss', () => {
+    const catalog = catalogOf(fixtureConsumer())
+    for (const name of [
+      '--color-new',
+      'color.new',
+      'var(--color-new)',
+      'new',
+    ]) {
+      expect(runCommand(catalog, { tool: 'get_token', name })).toMatchObject({
+        found: true,
+        cssVar: '--color-new',
+      })
+    }
+    expect(
+      runCommand(catalog, { tool: 'get_token', name: 'old' })
+    ).toMatchObject({
+      deprecated: true,
+      replacement: '--color-new',
+    })
+    expect(
+      runCommand(catalog, { tool: 'get_token', name: '--surface-new' })
+    ).toMatchObject({
+      found: false,
+      candidates: ['--color-new'],
+    })
+  })
+
+  it('also accepts CSS variables that only the shipped tokens.txt lists', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    expect(
+      runCommand(catalogOf(root), { tool: 'get_token', name: 'fill-neutral' })
+    ).toEqual({
+      found: true,
+      cssVar: '--color-fill-neutral',
+      name: null,
+      category: null,
+      deprecated: false,
+      replacement: null,
+    })
+  })
+
+  it('runs several commands in one CLI batch', () => {
+    const root = fixtureConsumer()
+    const { code, output } = cli(root, [
+      'batch',
+      'get Tabs',
+      'get-token new',
+      'lookup MagicIcon',
+    ])
+    expect(code).toBe(0)
+    expect(output).toMatchObject([
+      { found: true, name: 'Tabs' },
+      { found: true, cssVar: '--color-new' },
+      { found: true, matches: [{ name: 'AiIcon' }] },
+    ])
+    expect(cli(root, ['get-token', 'missing']).code).toBe(2)
+  })
+})

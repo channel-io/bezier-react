@@ -36,7 +36,10 @@ function resolveToolkitPackageJson(cwd: string): string | null {
   }
 }
 
-function toolkitVersion(cwd: string): { path: string | null; version: string } {
+export function toolkitVersion(cwd: string): {
+  path: string | null
+  version: string
+} {
   const packagePath = resolveToolkitPackageJson(cwd)
   if (!packagePath) return { path: null, version: 'unknown' }
   const consumerRequire = createRequire(join(resolve(cwd), 'package.json'))

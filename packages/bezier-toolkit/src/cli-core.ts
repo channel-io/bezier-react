@@ -1,15 +1,21 @@
 import { resolve } from 'node:path'
 
 import { loadInstalledCatalog } from './catalog.js'
+import { parseCommand, runCommand } from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
+import { serveMcp } from './mcp.js'
 
 const HELP = `Usage: bezier <command> [options]
 
 Commands:
-  lookup <query>  Search installed component, icon, and token manifests
-  doctor          Diagnose package, schema, Node, and lockfile compatibility
-  version         Print Toolkit and installed Bezier package versions
+  lookup <query>            Search installed component, icon, and token manifests
+  get <name> [section...]   Component API, design guide, and react guide
+  get-token <name>          Resolve a token; a miss lists real candidates
+  batch '<cmd>' ...         Run several lookup/get/get-token commands at once
+  mcp                       Serve the same lookups as an MCP server over stdio
+  doctor                    Diagnose package, schema, Node, and lockfile compatibility
+  version                   Print Toolkit and installed Bezier package versions
 
 Options:
   --cwd <path>    Resolve packages from this consumer directory
@@ -107,6 +113,31 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     return result.found ? 0 : 2
   }
 
-  io.stderr(json({ error: 'unknown_command', command }))
-  return 1
+  if (command === 'mcp') {
+    serveMcp(parsed.cwd)
+    return 0
+  }
+
+  const batch = command === 'batch'
+  // `lookup` keeps its own output below; batch accepts it as an alias of search.
+  const commands = (
+    batch ? args.map((line) => line.trim().split(/\s+/)) : [[command, ...args]]
+  ).map(([verb, ...rest]) =>
+    parseCommand([verb === 'lookup' ? 'search' : verb, ...rest])
+  )
+  const valid = commands.filter((parsedCommand) => parsedCommand !== null)
+  if (valid.length === 0 || valid.length !== commands.length) {
+    io.stderr(json({ error: 'unknown_command', command }))
+    return 1
+  }
+  const loaded = loadInstalledCatalog(parsed.cwd)
+  if (!loaded.ok) {
+    io.stderr(json({ error: 'catalog_unavailable', issues: loaded.issues }))
+    return 1
+  }
+  const results = valid.map((parsedCommand) =>
+    runCommand(loaded.catalog, parsedCommand)
+  )
+  io.stdout(json(batch ? results : results[0]))
+  return results.every((result) => result.found) ? 0 : 2
 }
