@@ -1,4 +1,5 @@
 import type { Command } from './commands.js'
+import { splitSections } from './guide.js'
 
 /**
  * Short CLI output. Agents read every byte of a command's output on every
@@ -44,9 +45,18 @@ function shortProp(prop: Json) {
 
 /** The react guide's interface section repeats the manifest props. */
 function withoutInterface(implementation: unknown) {
-  return typeof implementation === 'string'
-    ? implementation.replace(/^## 인터페이스[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, '')
-    : implementation
+  if (typeof implementation !== 'string') return implementation
+  const firstSection = implementation.search(/^## /m)
+  const head =
+    firstSection === -1
+      ? implementation
+      : implementation.slice(0, firstSection)
+  return [
+    head.trimEnd(),
+    ...splitSections(implementation)
+      .filter(({ title }) => !title.startsWith('인터페이스'))
+      .map(({ title, body }) => `## ${title}\n${body}`),
+  ].join('\n\n')
 }
 
 function shapeOne(tool: Command['tool'], result: unknown): unknown {
