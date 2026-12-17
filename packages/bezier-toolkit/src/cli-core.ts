@@ -12,7 +12,8 @@ Commands:
   lookup <query>            Search installed component, icon, and token manifests
   get <name> [section...]   Component API, design guide, and react guide
   get-token <name>          Resolve a token; a miss lists real candidates
-  batch '<cmd>' ...         Run several lookup/get/get-token commands at once
+  migrate <old name>        What replaces an old name, and whether it is installed
+  batch '<cmd>' ...         Run several lookup/get/get-token/migrate commands at once
   mcp                       Serve the same lookups as an MCP server over stdio
   doctor                    Diagnose package, schema, Node, and lockfile compatibility
   version                   Print Toolkit and installed Bezier package versions

@@ -57,7 +57,7 @@ describe('MCP mode', () => {
       serverInfo: { name: 'bezier-toolkit', version: '0.1.0-next.0' },
     })
     expect(list.result.tools.map(({ name }: { name: string }) => name)).toEqual(
-      ['search', 'get', 'get_token', 'batch']
+      ['search', 'get', 'get_token', 'migrate', 'batch']
     )
     expect(JSON.parse(token.result.content[0].text)).toMatchObject({
       found: false,

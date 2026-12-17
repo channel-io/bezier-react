@@ -22,6 +22,15 @@ Switch related areas without leaving the screen.
 Put TabList before TabContent.
 `
 
+const MIGRATIONS = `# 옛 컴포넌트 이름 → v3
+
+| 옛 이름 | v3 | 종류 | 메모 |
+| --- | --- | --- | --- |
+| TabItem | Tabs | rename | 없음 |
+| Tabs(scroll) | Tabs, ScrollTabs | split-by-usage | 넘치면 ScrollTabs |
+| OldPicker | 없음 | deprecated-removed | 패턴으로 흡수 |
+`
+
 function shipLlms(root: string) {
   const reactRoot = join(root, 'node_modules', '@channel.io', 'bezier-react')
   mkdirSync(join(reactRoot, 'llms', 'react', 'components'), { recursive: true })
@@ -35,6 +44,7 @@ function shipLlms(root: string) {
     join(reactRoot, 'llms', 'react', 'tokens.txt'),
     '# 색 토큰\n\n--color-fill-neutral\n--color-new\n'
   )
+  writeFileSync(join(reactRoot, 'llms', 'migrations.txt'), MIGRATIONS)
 }
 
 function catalogOf(root: string): BezierCatalog {
@@ -149,5 +159,75 @@ describe('shared lookup commands', () => {
       { found: true, matches: [{ name: 'AiIcon' }] },
     ])
     expect(cli(root, ['get-token', 'missing']).code).toBe(2)
+  })
+
+  it('treats a manifest-only token as a miss when the CSS list ships', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    expect(
+      runCommand(catalogOf(root), { tool: 'get_token', name: 'old' })
+    ).toMatchObject({
+      found: false,
+      manifestName: 'color.old',
+      replacement: '--color-new',
+      candidates: [],
+    })
+  })
+
+  it('maps old names to their replacement and says whether it is installed', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const catalog = catalogOf(root)
+
+    expect(runCommand(catalog, { tool: 'migrate', name: 'TabItem' })).toEqual({
+      found: true,
+      query: 'TabItem',
+      migrations: [
+        {
+          from: 'TabItem',
+          to: ['Tabs'],
+          kind: 'rename',
+          note: null,
+          installed: { Tabs: true },
+          source: 'llms/migrations.txt',
+        },
+      ],
+    })
+    expect(
+      runCommand(catalog, { tool: 'migrate', name: 'Tabs(scroll)' })
+    ).toMatchObject({
+      migrations: [{ installed: { Tabs: true, ScrollTabs: false } }],
+    })
+    expect(
+      runCommand(catalog, { tool: 'migrate', name: 'OldPicker' })
+    ).toMatchObject({ migrations: [{ to: [], kind: 'deprecated-removed' }] })
+    expect(
+      runCommand(catalog, { tool: 'migrate', name: 'color.old' })
+    ).toMatchObject({
+      migrations: [{ to: ['color.new'], kind: 'deprecated', source: 'manifest' }],
+    })
+    expect(runCommand(catalog, { tool: 'migrate', name: 'Nope' })).toMatchObject(
+      { found: false, note: 'No migration lists this name.' }
+    )
+  })
+
+  it('attaches migrations to get, for a missing old name and a split usage', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const catalog = catalogOf(root)
+
+    expect(runCommand(catalog, { tool: 'get', name: 'TabItem' })).toMatchObject({
+      found: false,
+      migrations: [{ to: ['Tabs'] }],
+    })
+    expect(runCommand(catalog, { tool: 'get', name: 'Tabs' })).toMatchObject({
+      found: true,
+      migrations: [{ from: 'Tabs(scroll)' }],
+    })
+    const { output } = cli(root, ['batch', 'migrate TabItem', 'get-token old'])
+    expect(output).toMatchObject([
+      { found: true },
+      { found: false, manifestName: 'color.old' },
+    ])
   })
 })

@@ -35,6 +35,12 @@ const commandSchemas = {
     properties: { name: { type: 'string' } },
     required: ['name'],
   },
+  migrate: {
+    description:
+      'What replaces an old Bezier name (e.g. Banner(alt), FormControl) and whether the target is installed.',
+    properties: { name: { type: 'string' } },
+    required: ['name'],
+  },
 } as const
 
 const TOOLS = [
@@ -50,7 +56,7 @@ const TOOLS = [
   {
     name: 'batch',
     description:
-      'Run several search/get/get_token calls in one request. Prefer this when you need more than one lookup.',
+      'Run several search/get/get_token/migrate calls in one request. Prefer this when you need more than one lookup.',
     inputSchema: {
       type: 'object',
       properties: {

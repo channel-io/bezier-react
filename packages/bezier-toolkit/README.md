@@ -42,7 +42,8 @@ yarn add --dev --exact @channel.io/bezier-toolkit@next
 yarn bezier lookup Tabs
 yarn bezier get Button Composition Anti-patterns
 yarn bezier get-token surface
-yarn bezier batch 'get Tabs' 'get-token fill-neutral' 'lookup MagicIcon'
+yarn bezier migrate 'Banner(alt)'
+yarn bezier batch 'get Tabs' 'get-token fill-neutral' 'migrate FormControl'
 yarn bezier doctor
 yarn bezier version
 ```

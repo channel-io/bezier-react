@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import { lookup } from './lookup.js'
+import { findMigrations } from './migration.js'
 import type { BezierCatalog } from './types.js'
 
 const REACT_PACKAGE = '@channel.io/bezier-react'
@@ -70,7 +71,10 @@ export function getComponent(
     const candidates = catalog.entities
       .filter(({ kind }) => kind === 'component')
       .map((component) => component.name)
-    return { found: false as const, query: name, candidates }
+    const migrations = findMigrations(catalog, name)
+    return migrations.length > 0
+      ? { found: false as const, query: name, candidates, migrations }
+      : { found: false as const, query: name, candidates }
   }
 
   const file = `${entity.name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.txt`
@@ -94,5 +98,6 @@ export function getComponent(
     guide,
     implementation: wanted.length === 0 ? implementation : null,
     guideStatus: design ? ('shipped' as const) : ('not_shipped' as const),
+    migrations: findMigrations(catalog, entity.name),
   }
 }
