@@ -126,6 +126,12 @@ sections for each of them.
 `검색어` row of each shipped guide) and returns them with their guides. In a
 batch, a component that several plans pick is returned once.
 
+One call prints at most about 14KB. Agent hosts swap longer tool output for
+a file path (Claude Code does so above about 15KB), which an agent limited to
+this CLI cannot read. When results do not fit, the output ends with a line
+such as `Continue with: bezier get Button Select` that fetches the rest.
+`--verbose` prints everything.
+
 `batch` runs several lookups in one process and prints an array. An agent
 pays for every request, not for every lookup, so it should gather what the
 whole task needs and send one `batch` (or one multi-name `get`) instead of a

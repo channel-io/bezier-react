@@ -1,7 +1,13 @@
 import { resolve } from 'node:path'
 
 import { loadInstalledCatalog } from './catalog.js'
-import { expandCommands, parseCommand, runCommand } from './commands.js'
+import {
+  type Command,
+  commandLine,
+  expandCommands,
+  parseCommand,
+  runCommand,
+} from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
 import { serveMcp } from './mcp.js'
@@ -196,8 +202,45 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
   const results = valid.map((parsedCommand) =>
     runCommand(loaded.catalog, parsedCommand)
   )
+  const batch = command === 'batch' || valid.length > 1
+  const shown = fittingCount(valid, results, batch, options)
   io.stdout(
-    render(valid, results, command === 'batch' || valid.length > 1, options)
+    render(valid.slice(0, shown), results.slice(0, shown), batch, options)
   )
-  return results.every((result) => result.found) ? 0 : 2
+  if (shown < valid.length) {
+    io.stdout(`Continue with: ${commandLine(valid.slice(shown))}\n`)
+  }
+  return results.slice(0, shown).every((result) => result.found) ? 0 : 2
+}
+
+/**
+ * Agent hosts swap long tool output for a file path (Claude Code does so above
+ * about 15KB), and an agent limited to this CLI cannot read that file. So one
+ * call prints as many results as fit in OUTPUT_LIMIT bytes, at least one, and
+ * names the rest in a follow-up command. `--verbose` prints everything.
+ */
+const OUTPUT_LIMIT = 14_000
+
+function fittingCount(
+  commands: Command[],
+  results: unknown[],
+  batch: boolean,
+  options: ShapeOptions
+) {
+  if (options.verbose) return commands.length
+  let shown = 1
+  while (
+    shown < commands.length &&
+    Buffer.byteLength(
+      render(
+        commands.slice(0, shown + 1),
+        results.slice(0, shown + 1),
+        batch,
+        options
+      )
+    ) <= OUTPUT_LIMIT
+  ) {
+    shown += 1
+  }
+  return shown
 }

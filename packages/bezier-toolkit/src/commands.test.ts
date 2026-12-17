@@ -3,7 +3,12 @@ import { join } from 'node:path'
 
 import { clearCatalogCache, loadInstalledCatalog } from './catalog.js'
 import { runCli } from './cli-core.js'
-import { expandCommands, parseCommand, runCommand } from './commands.js'
+import {
+  commandLine,
+  expandCommands,
+  parseCommand,
+  runCommand,
+} from './commands.js'
 import { fixtureConsumer } from './test-utils.js'
 import type { BezierCatalog } from './types.js'
 
@@ -180,6 +185,61 @@ describe('shared lookup commands', () => {
       { found: true, cssVar: '--color-new' },
       { found: true, cssVar: '--color-fill-neutral' },
     ])
+  })
+
+  it('names the commands left over as one CLI line', () => {
+    expect(
+      commandLine([
+        { tool: 'get', name: 'Modal', sections: [] },
+        { tool: 'get', name: 'Button', sections: [] },
+      ])
+    ).toBe('bezier get Modal Button')
+    expect(
+      commandLine([
+        { tool: 'get_token', name: 'surface' },
+        { tool: 'get_token', name: 'text-neutral' },
+      ])
+    ).toBe('bezier get-token surface text-neutral')
+    expect(
+      commandLine([
+        { tool: 'get', name: 'Modal', sections: ['Composition'] },
+        { tool: 'migrate', name: "Banner's alt" },
+      ])
+    ).toBe(`bezier batch 'get Modal Composition' 'migrate Banner'\\''s alt'`)
+  })
+
+  it('stops before the output passes the host limit and prints the rest as a command', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    writeFileSync(
+      join(
+        root,
+        'node_modules',
+        '@channel.io',
+        'bezier-react',
+        'llms',
+        'components',
+        'tabs.txt'
+      ),
+      `${TABS_GUIDE}\n## Usage\n\n${'x'.repeat(15000)}\n`
+    )
+    let stdout = ''
+    const code = runCli(
+      ['batch', 'get Tabs Usage', 'get Tabs Overview', 'get-token new'],
+      {
+        cwd: root,
+        stdout: (value) => {
+          stdout += value
+        },
+        stderr: () => {},
+      }
+    )
+    const [json, more] = stdout.trimEnd().split('\n')
+    expect(code).toBe(0)
+    expect(JSON.parse(json)).toMatchObject([{ found: true, name: 'Tabs' }])
+    expect(more).toBe(
+      "Continue with: bezier batch 'get Tabs Overview' 'get-token new'"
+    )
   })
 
   it('plans the components a task sentence names or describes, and returns them', () => {

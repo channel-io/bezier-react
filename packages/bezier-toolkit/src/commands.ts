@@ -98,3 +98,56 @@ export function expandCommands(
     })
     .filter(once)
 }
+
+const quote = (word: string) =>
+  /^[\w.:@/-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`
+
+function commandWords(command: Command): string[] {
+  switch (command.tool) {
+    case 'search':
+      return ['search', command.query]
+    case 'get':
+      return ['get', command.name, ...(command.sections ?? [])]
+    case 'get_token':
+      return ['get-token', command.name]
+    case 'migrate':
+      return ['migrate', command.name]
+    case 'plan':
+      return ['plan', command.task]
+  }
+}
+
+/**
+ * The shortest CLI line that runs these commands: one multi-name `get` or
+ * `get-token` when they allow it, otherwise a `batch`.
+ */
+export function commandLine(commands: Command[]): string {
+  const gets = commands.filter((command) => command.tool === 'get')
+  const sections = JSON.stringify(gets[0]?.sections ?? [])
+  if (
+    gets.length === commands.length &&
+    gets.every((get) => JSON.stringify(get.sections ?? []) === sections)
+  ) {
+    return [
+      'bezier',
+      'get',
+      ...gets.map(({ name }) => name),
+      ...(gets[0].sections ?? []),
+    ]
+      .map(quote)
+      .join(' ')
+  }
+  if (commands.every((command) => command.tool === 'get_token')) {
+    return [
+      'bezier',
+      'get-token',
+      ...commands.map((command) => commandWords(command)[1]),
+    ]
+      .map(quote)
+      .join(' ')
+  }
+  return [
+    'bezier batch',
+    ...commands.map((command) => quote(commandWords(command).join(' '))),
+  ].join(' ')
+}
