@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 
 import { loadInstalledCatalog } from './catalog.js'
+import { SUPPORTED_RANGES, satisfies } from './compat.js'
 import { readAllInstalledManifests } from './manifests.js'
 
 const LOCKFILES = [
@@ -80,6 +81,11 @@ export function inspectInstallation(options: DoctorOptions = {}) {
           status: 'ready' as const,
           path: result.value.path,
           version: result.value.manifest.package.version,
+          supportedRange: SUPPORTED_RANGES[spec.name],
+          inRange: satisfies(
+            result.value.manifest.package.version,
+            SUPPORTED_RANGES[spec.name]
+          ),
           schemaVersion: result.value.manifest.schemaVersion,
           sourceCommit: result.value.manifest.source.commit,
         }
@@ -93,6 +99,13 @@ export function inspectInstallation(options: DoctorOptions = {}) {
   const catalog = loadInstalledCatalog(cwd)
   const resolvedLockfile = lockfile(cwd)
   const toolkit = toolkitVersion(cwd)
+  const warnings = manifests.flatMap((entry) =>
+    entry.status === 'ready' && entry.inRange !== true
+      ? [
+          `${entry.packageName}@${entry.version} is outside the supported range ${entry.supportedRange}. Lookups may be wrong; install a supported version.`,
+        ]
+      : []
+  )
   return {
     ok:
       node.supported &&
@@ -108,5 +121,6 @@ export function inspectInstallation(options: DoctorOptions = {}) {
     manifests,
     packageTuple: catalog.ok ? catalog.catalog.packageTuple : null,
     cacheKey: catalog.ok ? catalog.catalog.cacheKey : null,
+    warnings,
   }
 }
