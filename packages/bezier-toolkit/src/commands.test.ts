@@ -230,4 +230,33 @@ describe('shared lookup commands', () => {
       { found: false, manifestName: 'color.old' },
     ])
   })
+
+  it('prints short one-line JSON by default and the full object with --verbose', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const raw = (args: string[]) => {
+      let stdout = ''
+      runCli(args, { cwd: root, stdout: (value) => { stdout += value }, stderr: () => {} })
+      return stdout
+    }
+
+    const short = raw(['lookup', 'MagicIcon'])
+    expect(short.trim().split('\n')).toHaveLength(1)
+    expect(JSON.parse(short)).toEqual({
+      found: true,
+      query: 'MagicIcon',
+      exact: true,
+      matches: [{ kind: 'icon', name: 'AiIcon', aliases: ['MagicIcon'], componentName: 'AiIcon' }],
+    })
+    expect(JSON.parse(raw(['lookup', 'MagicIcon', '--verbose']))).toHaveProperty('cacheKey')
+    expect(JSON.parse(raw(['get', 'Tabs', '--fields', 'migrations']))).toEqual({
+      found: true,
+      name: 'Tabs',
+      migrations: [expect.objectContaining({ from: 'Tabs(scroll)' })],
+    })
+    expect(raw(['get', 'Tabs', '--format', 'text'])).toMatch(
+      /^# Tabs\n## Overview\nSwitch related areas[\s\S]*## migrations\n- Tabs\(scroll\) → Tabs, ScrollTabs/
+    )
+    expect(runCli(['get', 'Tabs', '--format', 'yaml'], { cwd: root, stdout: () => {}, stderr: () => {} })).toBe(1)
+  })
 })

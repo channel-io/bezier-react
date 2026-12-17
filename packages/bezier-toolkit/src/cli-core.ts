@@ -5,6 +5,7 @@ import { parseCommand, runCommand } from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
 import { serveMcp } from './mcp.js'
+import { type OutputFormat, type ShapeOptions, render } from './shape.js'
 
 const HELP = `Usage: bezier <command> [options]
 
@@ -19,8 +20,11 @@ Commands:
   version                   Print Toolkit and installed Bezier package versions
 
 Options:
-  --cwd <path>    Resolve packages from this consumer directory
-  --help          Show this help
+  --cwd <path>          Resolve packages from this consumer directory
+  --format json|text    Lookup output: one-line JSON (default) or text
+  --fields <a,b>        Keep only these top-level fields of each result
+  --verbose             Full, indented JSON with every field
+  --help                Show this help
 `
 
 export interface CliIo {
@@ -39,6 +43,32 @@ function defaultIo(): CliIo {
 
 function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`
+}
+
+/** Removes `--flag value` (or a bare `--flag`) from args and returns its value. */
+function takeOption(args: string[], flag: string, hasValue = true) {
+  const index = args.indexOf(flag)
+  if (index === -1) return { value: null, args }
+  return {
+    value: hasValue ? (args[index + 1] ?? '') : flag,
+    args: args.filter(
+      (_, at) => at !== index && !(hasValue && at === index + 1)
+    ),
+  }
+}
+
+function outputOptions(args: string[]) {
+  const format = takeOption(args, '--format')
+  const fields = takeOption(format.args, '--fields')
+  const verbose = takeOption(fields.args, '--verbose', false)
+  const value = format.value ?? 'json'
+  if (value !== 'json' && value !== 'text') return { options: null, args }
+  const options: ShapeOptions = {
+    format: value as OutputFormat,
+    fields: (fields.value ?? '').split(',').map((field) => field.trim()).filter(Boolean),
+    verbose: verbose.value !== null,
+  }
+  return { options, args: verbose.args }
 }
 
 function parsedArguments(args: string[], defaultCwd: string) {
@@ -60,7 +90,13 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     io.stderr(json({ error: 'missing_cwd', message: '--cwd requires a path.' }))
     return 1
   }
-  const [command, ...args] = parsed.args
+  const output = outputOptions(parsed.args)
+  if (!output.options) {
+    io.stderr(json({ error: 'invalid_format', message: '--format is json or text.' }))
+    return 1
+  }
+  const options = output.options
+  const [command, ...args] = output.args
   if (!command || command === '--help' || command === 'help') {
     io.stdout(HELP)
     return 0
@@ -105,11 +141,18 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     }
     const result = lookup(loaded.catalog, query)
     io.stdout(
-      json({
-        ...result,
-        packageTuple: loaded.catalog.packageTuple,
-        cacheKey: loaded.catalog.cacheKey,
-      })
+      render(
+        [{ tool: 'search', query }],
+        [
+          {
+            ...result,
+            packageTuple: loaded.catalog.packageTuple,
+            cacheKey: loaded.catalog.cacheKey,
+          },
+        ],
+        false,
+        options
+      )
     )
     return result.found ? 0 : 2
   }
@@ -139,6 +182,6 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
   const results = valid.map((parsedCommand) =>
     runCommand(loaded.catalog, parsedCommand)
   )
-  io.stdout(json(batch ? results : results[0]))
+  io.stdout(render(valid, results, batch, options))
   return results.every((result) => result.found) ? 0 : 2
 }

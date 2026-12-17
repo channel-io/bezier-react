@@ -48,7 +48,7 @@ yarn bezier doctor
 yarn bezier version
 ```
 
-Every command emits deterministic JSON. The Toolkit resolves
+Every command emits deterministic JSON. By default it is one line and leaves out empty and default fields, catalog provenance, and prop descriptions. `--format text` prints a component as text, `--fields guide,migrations` keeps only those fields, and `--verbose` prints the full indented object. The Toolkit resolves
 `@channel.io/bezier-react/manifest.json` and
 `@channel.io/bezier-icons/manifest.json` from the consumer working directory.
 It then resolves `@channel.io/bezier-tokens/manifest.json` through that resolved
