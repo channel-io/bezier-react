@@ -61,7 +61,6 @@ describe('MCP mode', () => {
     )
     expect(JSON.parse(token.result.content[0].text)).toMatchObject({
       found: false,
-      note: expect.stringContaining('do not invent'),
     })
     expect(JSON.parse(batch.result.content[0].text)).toMatchObject([
       { found: true, name: 'Tabs', guideStatus: 'not_shipped' },

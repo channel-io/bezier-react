@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import { lookup } from './lookup.js'
-import type { BezierCatalog, CatalogEntity } from './types.js'
+import type { BezierCatalog } from './types.js'
 
 const REACT_PACKAGE = '@channel.io/bezier-react'
 
@@ -56,21 +56,16 @@ export function splitSections(text: string): GuideSection[] {
     })
 }
 
-function componentEntity(
-  catalog: BezierCatalog,
-  name: string
-): CatalogEntity | null {
-  const result = lookup(catalog, name)
-  if (!result.found || !result.exact) return null
-  return result.matches.find(({ kind }) => kind === 'component') ?? null
-}
-
 export function getComponent(
   catalog: BezierCatalog,
   name: string,
   sections: string[] = []
 ) {
-  const entity = componentEntity(catalog, name)
+  const result = lookup(catalog, name)
+  const entity =
+    result.found && result.exact
+      ? result.matches.find(({ kind }) => kind === 'component')
+      : undefined
   if (!entity) {
     const candidates = catalog.entities
       .filter(({ kind }) => kind === 'component')
