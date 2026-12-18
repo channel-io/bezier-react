@@ -52,7 +52,6 @@ function defineWebPlatform({
 
 interface DefineConfigOptions {
   source: string[]
-  fallback?: string[]
   reference?: string[]
   basePath: string
   destination: string
@@ -63,17 +62,14 @@ interface DefineConfigOptions {
 
 function defineConfig({
   source,
-  fallback = [],
   reference = [],
   basePath,
   destination,
   options,
 }: DefineConfigOptions): Config {
   const transforms = CustomTransforms.map(({ name }) => name)
-  const output = [...source, ...fallback]
 
   return {
-    include: fallback,
     source: [...source, ...reference],
     platforms: {
       'web/cjs': defineWebPlatform({
@@ -83,7 +79,7 @@ function defineConfig({
             destination: `${destination}.js`,
             format: customJsCjs.name,
             filter: ({ filePath }) =>
-              output.some((src) => minimatch(filePath, src)),
+              source.some((src) => minimatch(filePath, src)),
           },
         ],
         transforms,
@@ -95,7 +91,7 @@ function defineConfig({
             destination: `${destination}.mjs`,
             format: customJsEsm.name,
             filter: ({ filePath }) =>
-              output.some((src) => minimatch(filePath, src)),
+              source.some((src) => minimatch(filePath, src)),
           },
         ],
         transforms,
@@ -107,7 +103,7 @@ function defineConfig({
             destination: `${destination}.css`,
             format: customCss.name,
             filter: ({ filePath }) =>
-              output.some((src) => minimatch(filePath, src)),
+              source.some((src) => minimatch(filePath, src)),
             options: {
               selector: options?.cssSelector,
               outputReferences: true,
@@ -123,7 +119,7 @@ function defineConfig({
             destination: `${toKebabCase(destination)}.scss`,
             format: 'scss/map-deep',
             filter: ({ filePath }) =>
-              output.some((src) => minimatch(filePath, src)),
+              source.some((src) => minimatch(filePath, src)),
             options: {
               outputReferences: false,
             },
@@ -147,8 +143,11 @@ async function main() {
     ),
     TokenBuilder.extend(
       defineConfig({
-        source: ['src/semantic/*.json', 'src/semantic/light-theme/*.json'],
-        fallback: ['src/semantic/light-theme/deprecated/*.json'],
+        source: [
+          'src/semantic/*.json',
+          'src/semantic/light-theme/deprecated/*.json',
+          'src/semantic/light-theme/*.json',
+        ],
         reference: ['src/global/*.json'],
         basePath: BUILD_PATH.BASE,
         destination: 'lightTheme',
@@ -159,8 +158,11 @@ async function main() {
     ),
     TokenBuilder.extend(
       defineConfig({
-        source: ['src/semantic/*.json', 'src/semantic/dark-theme/*.json'],
-        fallback: ['src/semantic/dark-theme/deprecated/*.json'],
+        source: [
+          'src/semantic/*.json',
+          'src/semantic/dark-theme/deprecated/*.json',
+          'src/semantic/dark-theme/*.json',
+        ],
         reference: ['src/global/*.json'],
         basePath: BUILD_PATH.BASE,
         destination: 'darkTheme',
