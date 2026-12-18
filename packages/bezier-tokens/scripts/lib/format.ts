@@ -14,9 +14,7 @@ const { fileHeader, createPropertyFormatter } = formatHelpers
 export const customJsCjs: CustomFormat = {
   name: 'custom/js/cjs',
   formatter({ dictionary, file }) {
-    const categorizedTokens = withoutShadowedFallbacks(
-      dictionary.allTokens
-    ).reduce(
+    const categorizedTokens = dictionary.allTokens.reduce(
       (acc, token) => {
         const fileNameWithoutExtension = token.filePath
           .split('/')
@@ -50,9 +48,7 @@ export const customJsCjs: CustomFormat = {
 export const customJsEsm: CustomFormat = {
   name: 'custom/js/esm',
   formatter({ dictionary, file }) {
-    const categorizedTokens = withoutShadowedFallbacks(
-      dictionary.allTokens
-    ).reduce(
+    const categorizedTokens = dictionary.allTokens.reduce(
       (acc, token) => {
         const fileNameWithoutExtension = token.filePath
           .split('/')
@@ -92,9 +88,7 @@ export const customCss: CustomFormat = {
       format: 'css',
     })
 
-    const formattedResult = processTokensWithHovered(
-      withoutShadowedFallbacks(dictionary.allTokens)
-    )
+    const formattedResult = processTokensWithHovered(dictionary.allTokens)
       .map(propertyFormatter)
       .join('\n')
 
@@ -102,15 +96,6 @@ export const customCss: CustomFormat = {
 
     return `${selector} {\n${formattedResult}\n}\n`
   },
-}
-
-function withoutShadowedFallbacks(tokens: TransformedToken[]) {
-  const sourceNames = new Set(
-    tokens.filter((token) => token.isSource).map((token) => token.name)
-  )
-  return tokens.filter(
-    (token) => token.isSource || !sourceNames.has(token.name)
-  )
 }
 
 function getDeprecatedMetadata(token: TransformedToken) {
