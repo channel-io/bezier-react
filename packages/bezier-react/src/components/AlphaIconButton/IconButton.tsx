@@ -2,7 +2,11 @@
 
 import { forwardRef } from 'react'
 
-import { isBezierIcon } from '@channel.io/bezier-icons'
+import {
+  ChevronSmallDownIcon,
+  ChevronSmallUpIcon,
+  isBezierIcon,
+} from '@channel.io/bezier-icons'
 import classNames from 'classnames'
 
 import { type AlphaIconButtonProps } from '~/src/components/AlphaIconButton'
@@ -12,6 +16,11 @@ import { type ButtonSize } from '~/src/components/Button'
 import { Icon } from '~/src/components/Icon'
 
 import styles from './IconButton.module.scss'
+
+const dropdownIcons = {
+  'chevron-small-down': ChevronSmallDownIcon,
+  'chevron-small-up': ChevronSmallUpIcon,
+}
 
 function getIconSize(size: ButtonSize) {
   return (
@@ -35,6 +44,7 @@ export const IconButton = forwardRef<HTMLButtonElement, AlphaIconButtonProps>(
       active,
       shape = 'rectangle',
       content,
+      dropdown,
       loading = false,
       disabled: disabledProp = false,
       className,
@@ -45,6 +55,7 @@ export const IconButton = forwardRef<HTMLButtonElement, AlphaIconButtonProps>(
     const Comp = as as typeof BaseButton
 
     const disabled = loading || disabledProp
+    const DropdownIcon = dropdown && dropdownIcons[dropdown]
 
     return (
       <Comp
@@ -55,6 +66,7 @@ export const IconButton = forwardRef<HTMLButtonElement, AlphaIconButtonProps>(
           styles[`variant-${variant}`],
           styles[`color-${color}`],
           styles[`shape-${shape}`],
+          DropdownIcon && styles.hasDropdown,
           active && styles.active,
           className
         )}
@@ -75,6 +87,14 @@ export const IconButton = forwardRef<HTMLButtonElement, AlphaIconButtonProps>(
             />
           ) : (
             content
+          )}
+          {DropdownIcon && (
+            <Icon
+              aria-hidden="true"
+              size="xxs"
+              source={DropdownIcon}
+              className={classNames(styles.ButtonIcon, styles.DropdownIcon)}
+            />
           )}
         </div>
 
