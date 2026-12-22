@@ -1,5 +1,30 @@
 # @channel.io/bezier-tokens
 
+## 1.0.0-next.8
+
+### Minor Changes
+
+- Add `-default` color token names. A color token that has both a value and child tokens now ends in `default`. ([#2967](https://github.com/channel-io/bezier-react/pull/2967)) by @sni-J
+
+  - 28 color tokens get a new name, for example `--color-fill-neutral-default` for `--color-fill-neutral`. The old name stays as a deprecated alias with the same value. `state-warning` keeps its name.
+  - Their hover variants move the same way, for example `--color-fill-neutral-hovered` to `--color-fill-neutral-default-hovered`.
+  - TypeScript no longer accepts these old names, including the old hover names.
+  - Use `fill-action-default` instead of the deprecated `state-action`; the values are the same. TypeScript no longer accepts `state-action`.
+  - bezier-react components now read the `-default` variables. Overriding an old variable on an element no longer changes the components inside it; override the `-default` variable instead.
+  - `state-action-light`, `state-warning-light`, `gradient-green` and `gradient-green-heavy` are deprecated but still accepted, because they have no replacement yet.
+  - The tokens manifest now marks deprecated tokens, including the older `state-input-*` and typography `2x*` tokens.
+
+### Patch Changes
+
+- Update color values from the latest design token sync. ([#3005](https://github.com/channel-io/bezier-react/pull/3005)) by @sni-J
+
+  - `--color-text-accent-olive` uses olive 400 instead of olive 300 in the light theme.
+  - `--color-dim-absolute-white-heavy` uses white 80% instead of white 60% in the dark theme.
+  - The translucent 300 colors (`--color-blue-300-*`, `--color-green-300-*`, `--color-navy-300-*`, `--color-red-300-*`) use the same RGB as their solid 300 color. In the dark theme this also changes every token built on them, for example `--color-fill-accent-blue-default`, the `light` steps of `--color-fill-action` and the deprecated `--color-state-action-light` that focus rings use.
+  - `--color-grey-900-0` uses the RGB of grey 900, and `--color-grey-900-90` is 90% opaque instead of fully transparent.
+  - `--color-grey-25` is `#FDFDFD` instead of `#FDFDFF`.
+  - In the SCSS token map, `color.state.warning` is now a value. The `"state", "warning", "normal"` and `"state", "warning", "light"` key paths are gone; use `"state", "warning"` and `"state", "warning-light"`. The CSS variables and JS keys do not change.
+
 ## 1.0.0-next.7
 
 ### Patch Changes
