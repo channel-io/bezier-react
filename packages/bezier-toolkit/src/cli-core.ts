@@ -1,21 +1,17 @@
 import { resolve } from 'node:path'
 
 import { loadInstalledCatalog } from './catalog.js'
-import {
-  type Command,
-  commandLine,
-  expandCommands,
-  parseCommand,
-  runCommand,
-} from './commands.js'
+import { expandCommands, parseCommand, quote, runCommand } from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
 import { serveMcp } from './mcp.js'
+import { firstPage } from './pages.js'
 import { type OutputFormat, type ShapeOptions, render } from './shape.js'
 
 const HELP = `Collect every component and token the task needs first, then fetch them in one call:
   bezier get Modal Button Tabs    bezier get-token surface text-neutral
   bezier batch 'get Modal Button' 'get-token surface' 'migrate Banner'
+When the output ends with more bezier commands, run them all in parallel in one turn.
 
 Usage: bezier <command> [options]
 
@@ -199,48 +195,20 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     loaded.catalog,
     parsedLines.flatMap((line) => line ?? [])
   )
-  const results = valid.map((parsedCommand) =>
-    runCommand(loaded.catalog, parsedCommand)
-  )
   const batch = command === 'batch' || valid.length > 1
-  const shown = fittingCount(valid, results, batch, options)
-  io.stdout(
-    render(valid.slice(0, shown), results.slice(0, shown), batch, options)
-  )
-  if (shown < valid.length) {
-    io.stdout(`Continue with: ${commandLine(valid.slice(shown))}\n`)
+  if (options.verbose) {
+    const results = valid.map((parsedCommand) =>
+      runCommand(loaded.catalog, parsedCommand)
+    )
+    io.stdout(render(valid, results, batch, options))
+    return results.every((result) => result.found) ? 0 : 2
   }
-  return results.slice(0, shown).every((result) => result.found) ? 0 : 2
-}
-
-/**
- * Agent hosts swap long tool output for a file path (Claude Code does so above
- * about 15KB), and an agent limited to this CLI cannot read that file. So one
- * call prints as many results as fit in OUTPUT_LIMIT bytes, at least one, and
- * names the rest in a follow-up command. `--verbose` prints everything.
- */
-const OUTPUT_LIMIT = 14_000
-
-function fittingCount(
-  commands: Command[],
-  results: unknown[],
-  batch: boolean,
-  options: ShapeOptions
-) {
-  if (options.verbose) return commands.length
-  let shown = 1
-  while (
-    shown < commands.length &&
-    Buffer.byteLength(
-      render(
-        commands.slice(0, shown + 1),
-        results.slice(0, shown + 1),
-        batch,
-        options
-      )
-    ) <= OUTPUT_LIMIT
-  ) {
-    shown += 1
-  }
-  return shown
+  // A follow-up command must read the same project and print the same shape.
+  const flags = ['--cwd', '--format', '--fields']
+    .filter((flag) => rawArgs.includes(flag))
+    .map((flag) => ` ${flag} ${quote(takeOption(rawArgs, flag).value ?? '')}`)
+    .join('')
+  const page = firstPage(loaded.catalog, valid, batch, options, flags)
+  io.stdout(page.output)
+  return page.found ? 0 : 2
 }

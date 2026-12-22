@@ -105,6 +105,7 @@ describe('shared lookup commands', () => {
       found: false,
       query: 'Tab',
       candidates: ['Tabs'],
+      note: 'No installed component has this name.',
     })
   })
 
@@ -187,6 +188,31 @@ describe('shared lookup commands', () => {
     ])
   })
 
+  it('reads a word that is no section as a name, so it does not empty the guides', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const { code, output } = cli(root, ['get', 'Tabs', 'TabField', 'TabItem'])
+    expect(code).toBe(2)
+    expect(output).toMatchObject([
+      {
+        name: 'Tabs',
+        guide: [{ title: 'Overview' }, { title: 'Composition' }],
+      },
+      { found: false, query: 'TabField', candidates: ['Tabs'] },
+      { found: false, query: 'TabItem', migrations: [{ to: ['Tabs'] }] },
+    ])
+  })
+
+  it('names the sections it leaves out', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    expect(cli(root, ['get', 'Tabs', 'compo']).output).toMatchObject({
+      guide: [{ title: 'Composition' }],
+      omitted: ['manifest', 'overview', 'implementation'],
+    })
+    expect(cli(root, ['get', 'Tabs']).output).not.toHaveProperty('omitted')
+  })
+
   it('names the commands left over as one CLI line', () => {
     expect(
       commandLine([
@@ -206,40 +232,6 @@ describe('shared lookup commands', () => {
         { tool: 'migrate', name: "Banner's alt" },
       ])
     ).toBe(`bezier batch 'get Modal Composition' 'migrate Banner'\\''s alt'`)
-  })
-
-  it('stops before the output passes the host limit and prints the rest as a command', () => {
-    const root = fixtureConsumer()
-    shipLlms(root)
-    writeFileSync(
-      join(
-        root,
-        'node_modules',
-        '@channel.io',
-        'bezier-react',
-        'llms',
-        'components',
-        'tabs.txt'
-      ),
-      `${TABS_GUIDE}\n## Usage\n\n${'x'.repeat(15000)}\n`
-    )
-    let stdout = ''
-    const code = runCli(
-      ['batch', 'get Tabs Usage', 'get Tabs Overview', 'get-token new'],
-      {
-        cwd: root,
-        stdout: (value) => {
-          stdout += value
-        },
-        stderr: () => {},
-      }
-    )
-    const [json, more] = stdout.trimEnd().split('\n')
-    expect(code).toBe(0)
-    expect(JSON.parse(json)).toMatchObject([{ found: true, name: 'Tabs' }])
-    expect(more).toBe(
-      "Continue with: bezier batch 'get Tabs Overview' 'get-token new'"
-    )
   })
 
   it('plans the components a task sentence names or describes, and returns them', () => {
@@ -330,6 +322,19 @@ describe('shared lookup commands', () => {
     ])
   })
 
+  it('keeps a target that is not installed and a missing guide in short output', () => {
+    const root = fixtureConsumer()
+    expect(cli(root, ['get', 'Tabs']).output).toMatchObject({
+      guideStatus: 'not_shipped',
+    })
+    shipLlms(root)
+    clearCatalogCache()
+    expect(cli(root, ['migrate', 'Tabs(scroll)']).output).toMatchObject({
+      migrations: [{ installed: { Tabs: true, ScrollTabs: false } }],
+    })
+    expect(cli(root, ['get', 'Tabs']).output).not.toHaveProperty('guideStatus')
+  })
+
   it('drops only the root table of the react interface section in short output', () => {
     const root = fixtureConsumer()
     shipLlms(root)
@@ -391,7 +396,7 @@ describe('shared lookup commands', () => {
       migrations: [expect.objectContaining({ from: 'Tabs(scroll)' })],
     })
     expect(raw(['get', 'Tabs', '--format', 'text'])).toMatch(
-      /^# Tabs\n## Overview\nSwitch related areas[\s\S]*## migrations\n- Tabs\(scroll\) → Tabs, ScrollTabs/
+      /^# Tabs\n## Overview\nSwitch related areas[\s\S]*## migrations\n- Tabs\(scroll\) → Tabs, ScrollTabs \(not installed\)/
     )
     expect(
       runCli(['get', 'Tabs', '--format', 'yaml'], {

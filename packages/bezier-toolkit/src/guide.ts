@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 
 import { lookup } from './lookup.js'
 import { findMigrations } from './migration.js'
+import { nearestNames } from './nearest.js'
 import type { BezierCatalog } from './types.js'
 
 const REACT_PACKAGE = '@channel.io/bezier-react'
@@ -61,6 +62,42 @@ export function splitSections(text: string): GuideSection[] {
     })
 }
 
+/** `Content Guidelines` → `content-guidelines`, how a command names a section. */
+const sectionSlug = (title: string) =>
+  title.trim().toLocaleLowerCase('en-US').replace(/\s+/g, '-')
+
+/** The section names a word selects: an exact name, else names with a word that starts with it. */
+export function matchSections(names: string[], word: string): string[] {
+  const slug = sectionSlug(word)
+  return names.includes(slug)
+    ? [slug]
+    : names.filter((name) => `-${name}`.includes(`-${slug}`))
+}
+
+function componentDocs(catalog: BezierCatalog, name: string) {
+  const file = componentFile(name)
+  const design = readShipped(catalog, 'components', file)
+  const guide = design === null ? null : splitSections(design)
+  const implementation = readShipped(catalog, 'react', 'components', file)
+  return {
+    guide,
+    implementation,
+    /** Every section `get` can return for this component, in output order. */
+    sections: [
+      'manifest',
+      ...(guide ?? []).map(({ title }) => sectionSlug(title)),
+      ...(implementation === null ? [] : ['implementation']),
+    ],
+  }
+}
+
+export const sectionNames = (catalog: BezierCatalog, name: string) =>
+  componentDocs(catalog, name).sections
+
+/**
+ * One component. `sections` narrows the result to those sections, and
+ * `omitted` names the ones left out, so a caller always sees what is missing.
+ */
 export function getComponent(
   catalog: BezierCatalog,
   name: string,
@@ -72,36 +109,39 @@ export function getComponent(
       ? result.matches.find(({ kind }) => kind === 'component')
       : undefined
   if (!entity) {
-    const candidates = catalog.entities
-      .filter(({ kind }) => kind === 'component')
-      .map((component) => component.name)
     const migrations = findMigrations(catalog, name)
-    return migrations.length > 0
-      ? { found: false as const, query: name, candidates, migrations }
-      : { found: false as const, query: name, candidates }
+    return {
+      found: false as const,
+      query: name,
+      candidates: nearestNames(
+        name,
+        catalog.entities
+          .filter(({ kind }) => kind === 'component')
+          .map((component) => component.name)
+      ),
+      ...(migrations.length > 0 ? { migrations } : {}),
+      note: 'No installed component has this name.',
+    }
   }
 
-  const file = componentFile(entity.name)
-  const design = readShipped(catalog, 'components', file)
-  const implementation = readShipped(catalog, 'react', 'components', file)
-  const wanted = sections.map((title) => title.toLocaleLowerCase('en-US'))
-  const guide = design
-    ? splitSections(design).filter(
-        ({ title }) =>
-          wanted.length === 0 ||
-          wanted.some((want) => title.toLocaleLowerCase('en-US').includes(want))
-      )
-    : null
+  const docs = componentDocs(catalog, entity.name)
+  const shown = new Set(
+    sections.length === 0
+      ? docs.sections
+      : sections.flatMap((word) => matchSections(docs.sections, word))
+  )
 
   return {
     found: true as const,
     name: entity.name,
     deprecated: entity.deprecated,
     replacement: entity.replacement,
-    manifest: entity.data,
-    guide,
-    implementation: wanted.length === 0 ? implementation : null,
-    guideStatus: design ? ('shipped' as const) : ('not_shipped' as const),
+    manifest: shown.has('manifest') ? entity.data : null,
+    guide:
+      docs.guide?.filter(({ title }) => shown.has(sectionSlug(title))) ?? null,
+    implementation: shown.has('implementation') ? docs.implementation : null,
+    guideStatus: docs.guide ? ('shipped' as const) : ('not_shipped' as const),
     migrations: findMigrations(catalog, entity.name),
+    omitted: docs.sections.filter((section) => !shown.has(section)),
   }
 }

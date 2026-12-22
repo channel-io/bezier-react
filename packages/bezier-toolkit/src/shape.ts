@@ -13,6 +13,9 @@ export type OutputFormat = 'json' | 'text'
 
 type Json = Record<string, unknown>
 
+/** Fields where `false` is the answer, not an empty default. */
+const KEEP_FALSE = new Set(['found', 'installed'])
+
 function prune(value: unknown): unknown {
   if (Array.isArray(value)) {
     const items = value.map(prune).filter((item) => item !== undefined)
@@ -20,7 +23,7 @@ function prune(value: unknown): unknown {
   }
   if (value && typeof value === 'object') {
     const entries = Object.entries(value as Json)
-      .map(([key, item]) => [key, key === 'found' ? item : prune(item)])
+      .map(([key, item]) => [key, KEEP_FALSE.has(key) ? item : prune(item)])
       .filter(([, item]) => item !== undefined)
     return entries.length > 0 ? Object.fromEntries(entries) : undefined
   }
@@ -94,7 +97,8 @@ function shapeOne(tool: Command['tool'], result: unknown): unknown {
     const manifest = (value.manifest ?? {}) as Json
     return prune({
       ...value,
-      guideStatus: undefined,
+      guideStatus:
+        value.guideStatus === 'not_shipped' ? value.guideStatus : undefined,
       manifest: {
         exportPath: manifest.exportPath,
         props: ((manifest.props as Json[] | undefined) ?? [])
@@ -135,7 +139,11 @@ function text(tool: Command['tool'], value: unknown): string {
     )
     const migrations = ((item.migrations as Json[] | undefined) ?? []).map(
       (row) =>
-        `- ${row.from} → ${(row.to as string[] | undefined)?.join(', ') || '없음'} (${row.kind})`
+        `- ${row.from} → ${
+          Object.entries((row.installed ?? {}) as Record<string, boolean>)
+            .map(([name, ok]) => (ok ? name : `${name} (not installed)`))
+            .join(', ') || '없음'
+        } (${row.kind})`
     )
     return [
       `# ${item.name}${manifest.exportPath ? ` (${manifest.exportPath})` : ''}`,
@@ -143,6 +151,12 @@ function text(tool: Command['tool'], value: unknown): string {
       ...guide,
       ...(item.implementation ? [String(item.implementation).trim()] : []),
       ...(migrations.length > 0 ? ['## migrations', ...migrations] : []),
+      ...(item.guideStatus
+        ? ['The installed bezier-react ships no guide for this component.']
+        : []),
+      ...(item.omitted
+        ? [`Omitted sections: ${(item.omitted as string[]).join(', ')}`]
+        : []),
     ].join('\n')
   }
   return JSON.stringify(item)

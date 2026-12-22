@@ -25,7 +25,7 @@ const commandSchemas = {
   },
   get: {
     description:
-      'Get one component: manifest API, design guide sections, and the bezier-react implementation guide. Pass sections (e.g. ["Composition", "Anti-patterns"]) to read only those.',
+      'Get one component: manifest API, design guide sections, and the bezier-react implementation guide. Pass sections (e.g. ["manifest", "Composition", "implementation"]) to read only those; `omitted` names the rest.',
     properties: { name: { type: 'string' }, sections: stringArray },
     required: ['name'],
   },

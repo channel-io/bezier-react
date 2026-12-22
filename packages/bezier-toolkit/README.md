@@ -38,6 +38,36 @@ yarn add --exact @channel.io/bezier-react@next @channel.io/bezier-icons@next
 yarn add --dev --exact @channel.io/bezier-toolkit@next
 ```
 
+Check the install before anything else. `ok: true` with an empty `warnings`
+means every manifest was found and is in range:
+
+```sh
+yarn bezier doctor
+```
+
+`0.1.0-next.2` and earlier have only `lookup`, `doctor`, and `version`. The
+other commands ship in the next release.
+
+## Set up an agent
+
+Add this to the `CLAUDE.md` or `AGENTS.md` of the project, with the runner your
+package manager uses:
+
+```md
+For Bezier components and tokens, use the installed Toolkit.
+- Collect every name the task needs, then fetch them in one call: `npx bezier get Modal Button`, `npx bezier get-token surface text-neutral`.
+- When the output ends with more `bezier` commands, run all of them in parallel in one turn, one command per call.
+```
+
+In Claude Code, allow the command in `.claude/settings.json` so it runs without
+a prompt:
+
+```json
+{ "permissions": { "allow": ["Bash(npx bezier:*)"] } }
+```
+
+## Usage
+
 Collect every component and token a task needs first, then fetch them in one
 call. Each extra call costs an agent a full request.
 
@@ -89,6 +119,17 @@ peer because the Toolkit reads the copy that `bezier-react` depends on.
 its range adds an entry to `warnings`, and the manifest entry shows
 `inRange: false` with the `supportedRange`.
 
+What each `@channel.io/bezier-react` version gives you, with
+`@channel.io/bezier-icons@0.62.0-next.3`:
+
+| `@channel.io/bezier-react` | `lookup`, manifest API, `doctor` | Design and react guides, `llms/migrations.txt` |
+| --- | --- | --- |
+| `4.0.0-next.17` and earlier | No manifest | No |
+| `4.0.0-next.18` to `4.0.0-next.26` | Yes | Not shipped in the package. `get` returns the manifest API with `guideStatus: "not_shipped"` |
+
+Guides appear once a bezier-react release includes the `llms/` folder. The
+Toolkit needs no change for that.
+
 ## Troubleshooting
 
 Run `npx bezier doctor` from the project root first. It reports Node, the
@@ -100,6 +141,7 @@ lockfile, each manifest, and version warnings as JSON.
 | `command not found: bezier` | The Toolkit is not installed in this project. Install it as a devDependency, or use `npx -p @channel.io/bezier-toolkit@next bezier`. |
 | A manifest has `status: "missing_manifest"` | The Bezier package is not installed where the command runs, or it is older than the first manifest release. Run from the project root, or pass `--cwd <project>`, and install a version in [Compatibility](#compatibility). |
 | A manifest has `status: "schema_mismatch"` | The package manifest uses a schema major this Toolkit does not read. Update the Toolkit to the version listed for that package. |
+| `get` prints `guideStatus: "not_shipped"` | The installed bezier-react has no guide for this component. See [Compatibility](#compatibility). A part such as `ModalFooter` has no guide of its own: get its root component, `Modal`. |
 | `lockfile: null` | No npm, pnpm, yarn, or bun lockfile in the project root. Install dependencies once to create it. |
 | A warning says a package is outside the supported range | Install a version inside the range in [Compatibility](#compatibility). |
 | `EACCES` on a global install | Do not use `sudo`. Install the Toolkit as a project devDependency instead. |
@@ -109,9 +151,15 @@ lockfile, each manifest, and version warnings as JSON.
 `get` returns a component's manifest API together with the design guide and
 the bezier-react implementation guide from the llms bundle that
 `@channel.io/bezier-react` ships (`llms/components/*.txt`,
-`llms/react/components/*.txt`). Pass section titles to read only those
-sections. When the installed bezier-react does not ship the bundle yet, `get`
-still returns the manifest API with `guideStatus: "not_shipped"`.
+`llms/react/components/*.txt`). When the installed bezier-react does not ship
+the bundle yet, `get` still returns the manifest API with
+`guideStatus: "not_shipped"`.
+
+A component has these sections: `manifest` (props), one for each heading of the
+design guide (`overview`, `content-guidelines`, ...), and `implementation` (the
+react guide, with the prop tables of parts such as `ModalFooter`). Name
+sections to read only those, as in `get Modal manifest composition`. The result
+lists every section it leaves out in `omitted`.
 
 `get-token` accepts a CSS variable (`--color-surface`), a manifest name
 (`color.surface`), or a color name without the prefix (`surface`). It checks
@@ -119,18 +167,29 @@ the token manifest and the CSS variables listed in `llms/react/tokens.txt`.
 A miss returns real candidates instead of guessing.
 
 `get` and `get-token` take several names. In `get Modal Button Composition`,
-words that name an installed component are components, and the rest are
-sections for each of them.
+a word that names a section of those components is a section for each of them.
+Every other word is a component name, so a name that is not installed comes
+back as `found: false` with candidates and migrations.
 
 `plan '<task>'` picks the components a task sentence names or describes (the
 `검색어` row of each shipped guide) and returns them with their guides. In a
 batch, a component that several plans pick is returned once.
 
-One call prints at most about 14KB. Agent hosts swap longer tool output for
+One call prints at most 14,000 bytes. Agent hosts swap longer tool output for
 a file path (Claude Code does so above about 15KB), which an agent limited to
-this CLI cannot read. When results do not fit, the output ends with a line
-such as `Continue with: bezier get Button Select` that fetches the rest.
-`--verbose` prints everything.
+this CLI cannot read. When results do not fit, the output ends with one command
+per remaining part. Each fits the limit, so an agent can run them all in
+parallel in one turn:
+
+```
+Not shown yet. Run each line as its own call, all in parallel in one turn. ...
+bezier get Button anti-patterns scenarios related-components implementation
+bezier get Tabs
+```
+
+A component that is too long for one call is split between sections, never
+inside one. A single section over the limit is printed whole. `--verbose`
+prints everything in one call.
 
 `batch` runs several lookups in one process and prints an array. An agent
 pays for every request, not for every lookup, so it should gather what the
@@ -153,7 +212,7 @@ the same lookups as an MCP server over stdio:
 }
 ```
 
-The server exposes `search`, `get`, `get_token`, and `batch`. Results are the
+The server exposes `search`, `get`, `get_token`, `migrate`, and `batch`. Results are the
 same JSON as the CLI, read from the packages installed in that repository.
 It serves public package data only. A hosted HTTP server for browser-based
 tools is not part of this package.

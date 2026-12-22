@@ -1,4 +1,4 @@
-import { getComponent } from './guide.js'
+import { getComponent, matchSections, sectionNames } from './guide.js'
 import { lookup } from './lookup.js'
 import { migrate } from './migration.js'
 import { plan } from './plan.js'
@@ -48,21 +48,24 @@ export function parseCommand([verb, ...args]: string[]): Command[] | null {
 
 /**
  * Repeated commands (the same get from two plans) run once.
- * Splits `get Modal Button Composition` into one get per component name
- * (Modal, Button), each with the remaining words as sections. A plan is
- * followed by a get for every component it picked, so one call returns them.
+ * Splits `get Modal Button Composition` into one get per name (Modal, Button),
+ * each with the section words. A word is a section only when a named component
+ * has that section. Any other word is a name, so an old or misspelled name
+ * (`get Modal TextField`) comes back as a miss instead of narrowing Modal to a
+ * section it does not have. A plan is followed by a get for every component it
+ * picked, so one call returns them.
  */
 export function expandCommands(
   catalog: BezierCatalog,
   commands: Command[]
 ): Command[] {
-  const components = new Set(
+  const components = new Map(
     catalog.entities
       .filter(({ kind }) => kind === 'component')
-      .map(({ name }) => name.toLocaleLowerCase('en-US'))
+      .map(({ name }) => [name.toLocaleLowerCase('en-US'), name])
   )
-  const isComponent = (word: string) =>
-    components.has(word.toLocaleLowerCase('en-US'))
+  const componentName = (word: string) =>
+    components.get(word.toLocaleLowerCase('en-US'))
   const seen = new Set<string>()
   const once = (command: Command) => {
     const key = JSON.stringify(command).toLocaleLowerCase('en-US')
@@ -73,16 +76,17 @@ export function expandCommands(
   return commands
     .flatMap((command): Command[] => {
       if (command.tool === 'get') {
-        const rest = command.sections ?? []
-        const names = [command.name, ...rest.filter(isComponent)].filter(
-          (name, index, all) =>
-            all.findIndex(
-              (other) =>
-                other.toLocaleLowerCase('en-US') ===
-                name.toLocaleLowerCase('en-US')
-            ) === index
-        )
-        const sections = rest.filter((word) => !isComponent(word))
+        const words = [command.name, ...(command.sections ?? [])]
+        const available = words.flatMap((word) => {
+          const name = componentName(word)
+          return name ? sectionNames(catalog, name) : []
+        })
+        const isSection = (word: string) =>
+          !componentName(word) && matchSections(available, word).length > 0
+        const sections = words.slice(1).filter(isSection)
+        const names = words
+          .filter((word, index) => index === 0 || !isSection(word))
+          .map((word) => componentName(word) ?? word)
         return names.map((name) => ({ tool: 'get', name, sections }))
       }
       if (command.tool === 'plan') {
@@ -99,8 +103,8 @@ export function expandCommands(
     .filter(once)
 }
 
-const quote = (word: string) =>
-  /^[\w.:@/-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`
+export const quote = (word: string) =>
+  /^[\w.,:@/-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`
 
 function commandWords(command: Command): string[] {
   switch (command.tool) {
