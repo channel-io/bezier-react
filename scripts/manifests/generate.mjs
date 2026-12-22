@@ -454,42 +454,20 @@ function flattenTokens(node, path = [], output = []) {
   return output
 }
 
-function mergeFallbackTokens(tokens) {
-  const fallbackDir = '/deprecated/'
-  const keyOf = (token) =>
-    `${token.source.replace(fallbackDir, '/')}\0${token.name}`
-  const primary = new Map(
-    tokens
-      .filter((token) => !token.source.includes(fallbackDir))
-      .map((token) => [keyOf(token), token])
-  )
-  return tokens.flatMap((token) => {
-    const target = token.source.includes(fallbackDir)
-      ? primary.get(keyOf(token))
-      : undefined
-    if (!target) {
-      return [token]
-    }
-    target.deprecated ||= token.deprecated
-    return []
-  })
-}
-
 export function generateTokensManifest() {
   const packageDir = join(rootDir, 'packages/bezier-tokens')
   const sourceDir = join(packageDir, 'src')
-  const tokens = mergeFallbackTokens(
-    walkFiles(sourceDir)
-      .filter((path) => path.endsWith('.json'))
-      .flatMap((path) =>
-        flattenTokens(readJson(path)).map((token) => ({
-          ...token,
-          source: relative(packageDir, path),
-        }))
-      )
-  ).sort(
-    (a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source)
-  )
+  const tokens = walkFiles(sourceDir)
+    .filter((path) => path.endsWith('.json'))
+    .flatMap((path) =>
+      flattenTokens(readJson(path)).map((token) => ({
+        ...token,
+        source: relative(packageDir, path),
+      }))
+    )
+    .sort(
+      (a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source)
+    )
   return {
     schemaVersion: SCHEMA_VERSION,
     package: packageInfo(packageDir),
