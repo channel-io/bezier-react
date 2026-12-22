@@ -12,7 +12,6 @@ export type Command =
   | { tool: 'migrate'; name: string }
   | { tool: 'plan'; task: string }
 
-/** One lookup shared by the CLI and the MCP server, so both return the same JSON. */
 export function runCommand(catalog: BezierCatalog, command: Command) {
   switch (command.tool) {
     case 'search':

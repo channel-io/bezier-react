@@ -3,7 +3,6 @@ export { parseCommand, runCommand, type Command } from './commands.js'
 export { inspectInstallation, type DoctorOptions } from './doctor.js'
 export { getComponent } from './guide.js'
 export { lookup } from './lookup.js'
-export { serveMcp } from './mcp.js'
 export { getToken } from './token.js'
 export {
   readAllInstalledManifests,

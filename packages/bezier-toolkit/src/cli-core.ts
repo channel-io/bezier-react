@@ -4,7 +4,6 @@ import { loadInstalledCatalog } from './catalog.js'
 import { expandCommands, parseCommand, quote, runCommand } from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
-import { serveMcp } from './mcp.js'
 import { firstPage } from './pages.js'
 import { type OutputFormat, type ShapeOptions, render } from './shape.js'
 
@@ -22,7 +21,6 @@ Commands:
   migrate <old name>        What replaces an old name, and whether it is installed
   plan '<task>'             Pick the components a task sentence needs and return them all
   batch '<cmd>' ...         Run several lookup/get/get-token/migrate/plan commands at once
-  mcp                       Serve the same lookups as an MCP server over stdio
   doctor                    Diagnose package, schema, Node, and lockfile compatibility
   version                   Print Toolkit and installed Bezier package versions
 
@@ -151,11 +149,6 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
         : render([result], false, options)
     )
     return result.found ? 0 : 2
-  }
-
-  if (command === 'mcp') {
-    serveMcp(cwd)
-    return 0
   }
 
   // `lookup` keeps its own output above; batch accepts it as an alias of search.

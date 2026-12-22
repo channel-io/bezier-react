@@ -200,24 +200,3 @@ prints everything in one call.
 pays for every request, not for every lookup, so it should gather what the
 whole task needs and send one `batch` (or one multi-name `get`) instead of a
 lookup per step.
-
-## MCP mode
-
-Agents that cannot run shell commands (for example Claude Desktop) can use
-the same lookups as an MCP server over stdio:
-
-```json
-{
-  "mcpServers": {
-    "bezier": {
-      "command": "npx",
-      "args": ["bezier", "mcp", "--cwd", "/path/to/your/repo"]
-    }
-  }
-}
-```
-
-The server exposes `search`, `get`, `get_token`, `migrate`, and `batch`. Results are the
-same JSON as the CLI, read from the packages installed in that repository.
-It serves public package data only. A hosted HTTP server for browser-based
-tools is not part of this package.
