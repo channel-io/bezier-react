@@ -171,6 +171,11 @@ a word that names a section of those components is a section for each of them.
 Every other word is a component name, so a name that is not installed comes
 back as `found: false` with candidates and migrations.
 
+`migrate <old name>` returns each new name with `installed` and the `platforms`
+its shipped guide lists, or `not documented`. A name the guide lists for mobile
+only is repeated in `notOnWeb`, with `webAlternatives` copied from that guide.
+When the guide has none, the message says so.
+
 `plan '<task>'` picks the components a task sentence names or describes (the
 `검색어` row of each shipped guide) and returns them with their guides. In a
 batch, a component that several plans pick is returned once.

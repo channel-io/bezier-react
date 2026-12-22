@@ -1,4 +1,4 @@
-import { readShipped } from './guide.js'
+import { componentFile, readShipped, tableRows } from './guide.js'
 import type { BezierCatalog } from './types.js'
 
 export interface Migration {
@@ -8,7 +8,17 @@ export interface Migration {
   note: string | null
   /** Each target, and whether the installed packages export it. */
   installed: Record<string, boolean>
+  /** The platforms the shipped guide of each target lists. Table rows only. */
+  platforms?: Record<string, string>
+  /** Targets whose guide does not list web, with what that guide says to use instead. */
+  notOnWeb?: NotOnWeb[]
   source: 'llms/migrations.txt' | 'manifest'
+}
+
+export interface NotOnWeb {
+  name: string
+  message: string
+  webAlternatives: { when: string; use: string }[]
 }
 
 const normalized = (value: string) =>
@@ -19,18 +29,44 @@ const normalized = (value: string) =>
  * `llms/migrations.txt`. Header and divider rows are skipped.
  */
 function shippedRows(catalog: BezierCatalog) {
-  const text = readShipped(catalog, 'migrations.txt') ?? ''
-  return text.split('\n').flatMap((line) => {
-    if (!line.startsWith('|')) return []
-    const cells = line
-      .split('|')
-      .slice(1, -1)
-      .map((cell) => cell.trim())
-    if (cells.length < 3 || /^-+$/.test(cells[0]) || cells[0] === '옛 이름')
-      return []
-    const [from, to, kind, note] = cells
-    return [{ from, to, kind, note: note && note !== '없음' ? note : null }]
-  })
+  return tableRows(readShipped(catalog, 'migrations.txt') ?? '')
+    .filter((cells) => cells.length >= 3 && cells[0] !== '옛 이름')
+    .map(([from, to, kind, note]) => ({
+      from,
+      to,
+      kind,
+      note: note && note !== '없음' ? note : null,
+    }))
+}
+
+/**
+ * Platform facts from the shipped guide of each target. bezier-react is the
+ * web package, so a target whose guide lists only mobile will not come to it.
+ * Alternatives are the guide's own 「쓰지 않을 때」 rows, never inferred.
+ */
+function targetPlatforms(catalog: BezierCatalog, targets: string[]) {
+  const platforms: Record<string, string> = {}
+  const notOnWeb: NotOnWeb[] = []
+  for (const name of targets) {
+    const guide = readShipped(catalog, 'components', componentFile(name)) ?? ''
+    const listed = tableRows(guide).find(([key]) => key === '플랫폼')?.[1]
+    platforms[name] = listed ?? 'not documented'
+    if (!listed || listed.includes('web')) continue
+    const avoid = guide.split(/^### 쓰지 않을 때$/m)[1]?.split(/^#/m)[0] ?? ''
+    const webAlternatives = tableRows(avoid)
+      .filter(([, , , platform]) => /전체|web/.test(platform))
+      .map(([when, use]) => ({ when, use }))
+    notOnWeb.push({
+      name,
+      message: `${name} is ${listed} only and cannot be used on web. ${
+        webAlternatives.length > 0
+          ? 'Its guide says what to use instead, by situation.'
+          : 'Its guide lists no web alternative.'
+      }`,
+      webAlternatives,
+    })
+  }
+  return { platforms, ...(notOnWeb.length > 0 ? { notOnWeb } : {}) }
 }
 
 /**
@@ -69,6 +105,7 @@ export function findMigrations(
         kind,
         note,
         installed: installed(targets),
+        ...targetPlatforms(catalog, targets),
         source: 'llms/migrations.txt',
       }
     })

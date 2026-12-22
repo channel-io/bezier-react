@@ -276,6 +276,7 @@ describe('shared lookup commands', () => {
           kind: 'rename',
           note: null,
           installed: { Tabs: true },
+          platforms: { Tabs: 'not documented' },
           source: 'llms/migrations.txt',
         },
       ],
@@ -298,6 +299,59 @@ describe('shared lookup commands', () => {
     expect(
       runCommand(catalog, { tool: 'migrate', name: 'Nope' })
     ).toMatchObject({ found: false })
+  })
+
+  it('says a target is not on web, with only the web alternatives its guide lists', () => {
+    const root = fixtureConsumer()
+    shipLlms(root)
+    const shipScrollTabs = (platform: string, avoid: string) =>
+      writeFileSync(
+        join(
+          root,
+          'node_modules/@channel.io/bezier-react/llms/components/scroll-tabs.txt'
+        ),
+        `# ScrollTabs\n\n| 항목 | 값 |\n| --- | --- |\n| 플랫폼 | ${platform} |\n\n## Selection Rules\n\n${avoid}`
+      )
+    const migration = () =>
+      cli(root, ['migrate', 'Tabs(scroll)']).output.migrations[0]
+
+    shipScrollTabs(
+      'mobile',
+      `### 쓸 때
+
+| 상황 | 이유 |
+| --- | --- |
+| 넘칠 때 | 전체를 본다 |
+
+### 쓰지 않을 때
+
+| 상황 | 대신 쓸 것 | 이유 | 플랫폼 |
+| --- | --- | --- | --- |
+| 탭이 적을 때 | Tabs | 넘치지 않는다 | 전체 |
+| 시트 안 | BottomSheet | 좁다 | mobile |
+
+## Anatomy
+`
+    )
+    expect(migration()).toMatchObject({
+      platforms: { Tabs: 'not documented', ScrollTabs: 'mobile' },
+      notOnWeb: [
+        {
+          name: 'ScrollTabs',
+          webAlternatives: [{ when: '탭이 적을 때', use: 'Tabs' }],
+        },
+      ],
+    })
+    expect(
+      cli(root, ['get', 'Tabs']).output.migrations[0].notOnWeb
+    ).toHaveLength(1)
+
+    shipScrollTabs('mobile', '')
+    expect(migration().notOnWeb).toHaveLength(1)
+    expect(migration().notOnWeb[0]).not.toHaveProperty('webAlternatives')
+
+    shipScrollTabs('web, mobile', '')
+    expect(migration()).not.toHaveProperty('notOnWeb')
   })
 
   it('attaches migrations to get, for a missing old name and a split usage', () => {

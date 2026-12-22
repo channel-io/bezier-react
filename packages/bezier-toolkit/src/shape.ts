@@ -1,5 +1,6 @@
 import type { Command } from './commands.js'
 import { splitSections } from './guide.js'
+import type { NotOnWeb } from './migration.js'
 
 /**
  * Short CLI output. Agents read every byte of a command's output on every
@@ -137,13 +138,20 @@ function text(tool: Command['tool'], value: unknown): string {
     const guide = ((item.guide as Json[] | undefined) ?? []).map(
       (section) => `## ${section.title}\n${section.body}`
     )
-    const migrations = ((item.migrations as Json[] | undefined) ?? []).map(
-      (row) =>
+    const migrations = ((item.migrations as Json[] | undefined) ?? []).flatMap(
+      (row) => [
         `- ${row.from} → ${
           Object.entries((row.installed ?? {}) as Record<string, boolean>)
             .map(([name, ok]) => (ok ? name : `${name} (not installed)`))
             .join(', ') || '없음'
-        } (${row.kind})`
+        } (${row.kind})`,
+        ...((row.notOnWeb ?? []) as NotOnWeb[]).flatMap(
+          ({ message, webAlternatives }) => [
+            `  ${message}`,
+            ...webAlternatives.map(({ when, use }) => `  - ${when}: ${use}`),
+          ]
+        ),
+      ]
     )
     return [
       `# ${item.name}${manifest.exportPath ? ` (${manifest.exportPath})` : ''}`,

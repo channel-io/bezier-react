@@ -62,6 +62,19 @@ export function splitSections(text: string): GuideSection[] {
     })
 }
 
+/** Cells of every row in the markdown tables of `text`, without divider rows. */
+export function tableRows(text: string): string[][] {
+  return text
+    .split('\n')
+    .filter((line) => line.startsWith('|') && !/^\|[\s|:-]+$/.test(line))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim())
+    )
+}
+
 /** `Content Guidelines` → `content-guidelines`, how a command names a section. */
 const sectionSlug = (title: string) =>
   title.trim().toLocaleLowerCase('en-US').replace(/\s+/g, '-')
