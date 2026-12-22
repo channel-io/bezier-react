@@ -27,7 +27,7 @@ function paginate(
 ): Command[][] {
   const fits = (group: Command[]) => {
     const results = group.map((command) => runCommand(catalog, command))
-    return Buffer.byteLength(render(group, results, true, options)) <= limit
+    return Buffer.byteLength(render(results, true, options)) <= limit
   }
 
   const splitBySection = (command: Command): Command[] => {
@@ -78,7 +78,7 @@ export function firstPage(
             .join('\n')
             .concat('\n')
         : ''
-    const output = render(shown, results, batch, options) + followUp
+    const output = render(results, batch, options) + followUp
     // Halfway down, only one oversized section or a very long command list is left.
     if (
       Buffer.byteLength(output) <= OUTPUT_LIMIT ||

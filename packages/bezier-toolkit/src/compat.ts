@@ -51,7 +51,7 @@ function matchesComparator(
   version: Version,
   comparator: string
 ): boolean | null {
-  const match = /^(\^|>=|<=|>|<|=)?(.+)$/.exec(comparator)
+  const match = /^(\^|>=|<)?(.+)$/.exec(comparator)
   const bound = match && parse(match[2])
   if (!match || !bound) return null
   const order = compare(version, bound)
@@ -66,10 +66,6 @@ function matchesComparator(
     }
     case '>=':
       return order >= 0
-    case '<=':
-      return order <= 0
-    case '>':
-      return order > 0
     case '<':
       return order < 0
     default:
@@ -79,11 +75,11 @@ function matchesComparator(
 
 /**
  * Checks a version against the range forms used in SUPPORTED_RANGES:
- * `^x`, `>=x <y`, an exact version, and `||` alternatives. The Toolkit has no
- * runtime dependencies, so this is not a full semver range parser.
+ * `^x`, `>=x`, `<x`, an exact version, and `||` alternatives. The Toolkit has
+ * no runtime dependencies, so this is not a full semver range parser.
  * Prereleases are ordered normally, so `4.0.0-next.26` satisfies `^4.0.0-next.18`.
  * Returns null when the version is not plain semver or the range uses another
- * form (`~`, `x`, hyphen ranges).
+ * form (`~`, `>`, `x`, hyphen ranges).
  */
 export function satisfies(version: string, range: string): boolean | null {
   const parsed = parse(version)

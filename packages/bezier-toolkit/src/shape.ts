@@ -1,6 +1,5 @@
-import type { Command } from './commands.js'
-import { splitSections } from './guide.js'
-import type { NotOnWeb } from './migration.js'
+import type { runCommand } from './commands.js'
+import { type FoundComponent, splitSections } from './guide.js'
 
 /**
  * Short CLI output. Agents read every byte of a command's output on every
@@ -12,7 +11,16 @@ import type { NotOnWeb } from './migration.js'
 
 export type OutputFormat = 'json' | 'text'
 
-type Json = Record<string, unknown>
+type Result = ReturnType<typeof runCommand>
+
+/** The prop fields this file reads from a component manifest. */
+interface ManifestProp {
+  name: string
+  required?: boolean
+  type?: string
+  literalValues?: unknown[]
+  default?: unknown
+}
 
 /** Fields where `false` is the answer, not an empty default. */
 const KEEP_FALSE = new Set(['found', 'installed'])
@@ -23,7 +31,7 @@ function prune(value: unknown): unknown {
     return items.length > 0 ? items : undefined
   }
   if (value && typeof value === 'object') {
-    const entries = Object.entries(value as Json)
+    const entries = Object.entries(value)
       .map(([key, item]) => [key, KEEP_FALSE.has(key) ? item : prune(item)])
       .filter(([, item]) => item !== undefined)
     return entries.length > 0 ? Object.fromEntries(entries) : undefined
@@ -31,18 +39,18 @@ function prune(value: unknown): unknown {
   return value === null || value === false || value === '' ? undefined : value
 }
 
-function shortProp(prop: Json) {
-  const values = Array.isArray(prop.literalValues)
-    ? (prop.literalValues as unknown[]).filter(
-        (value) => typeof value !== 'boolean'
-      )
-    : []
+function shortProp(prop: ManifestProp) {
+  const values = (prop.literalValues ?? []).filter(
+    (value) => typeof value !== 'boolean'
+  )
   return {
     name: prop.name,
     required: prop.required,
-    ...(values.length > 0
-      ? { values }
-      : { type: String(prop.type ?? '').replace(/ \| undefined$/, '') }),
+    values,
+    type:
+      values.length > 0
+        ? undefined
+        : (prop.type ?? '').replace(/ \| undefined$/, ''),
     default: prop.default,
   }
 }
@@ -53,8 +61,7 @@ function shortProp(prop: Json) {
  * of the other parts (ModalFooter in the Modal guide) stay: the manifest
  * props of `get Modal` do not include them.
  */
-function withoutRootInterface(implementation: unknown, name: unknown) {
-  if (typeof implementation !== 'string') return implementation
+function withoutRootInterface(implementation: string, name: string) {
   const firstSection = implementation.search(/^## /m)
   const head =
     firstSection === -1 ? implementation : implementation.slice(0, firstSection)
@@ -73,101 +80,74 @@ function withoutRootInterface(implementation: unknown, name: unknown) {
   return [head.trimEnd(), ...sections].join('\n\n')
 }
 
-function shapeOne(tool: Command['tool'], result: unknown): unknown {
-  const value = result as Json
-  if (!value || typeof value !== 'object') return result
-  if (tool === 'search') {
-    const { packageTuple, cacheKey, matches, ...rest } = value
-    return prune({
-      ...rest,
-      matches: ((matches as Json[] | undefined) ?? []).map((match) => {
-        const data = (match.data ?? {}) as Json
-        return {
-          kind: match.kind,
-          name: match.name,
-          aliases: match.aliases,
-          deprecated: match.deprecated,
-          replacement: match.replacement,
-          exportPath: data.exportPath,
-          componentName: data.componentName,
-        }
-      }),
-    })
+function shapeComponent(component: FoundComponent) {
+  const { manifest, implementation, guideStatus } = component
+  return {
+    ...component,
+    guideStatus: guideStatus === 'not_shipped' ? guideStatus : undefined,
+    manifest: {
+      exportPath: manifest?.exportPath,
+      props: ((manifest?.props ?? []) as ManifestProp[])
+        .filter(({ name }) => !['className', 'style', 'as'].includes(name))
+        .map(shortProp),
+      semantics: manifest?.semantics,
+    },
+    implementation:
+      implementation && withoutRootInterface(implementation, component.name),
   }
-  if (tool === 'get' && value.found) {
-    const manifest = (value.manifest ?? {}) as Json
-    return prune({
-      ...value,
-      guideStatus:
-        value.guideStatus === 'not_shipped' ? value.guideStatus : undefined,
-      manifest: {
-        exportPath: manifest.exportPath,
-        props: ((manifest.props as Json[] | undefined) ?? [])
-          .filter(
-            (prop) => !['className', 'style', 'as'].includes(String(prop.name))
-          )
-          .map(shortProp),
-        semantics: manifest.semantics,
-      },
-      implementation: withoutRootInterface(value.implementation, value.name),
-    })
-  }
-  return prune(value)
 }
 
-function pickFields(value: unknown, fields: string[]) {
-  if (fields.length === 0 || !value || typeof value !== 'object') return value
-  const keep = new Set(['found', 'name', 'query', ...fields])
-  return Object.fromEntries(
-    Object.entries(value as Json).filter(([key]) => keep.has(key))
+/** What is left of a component after `prune` and `--fields`. */
+type ShortComponent = Partial<ReturnType<typeof shapeComponent>>
+
+function shapeOne(result: Result) {
+  if ('matches' in result) {
+    return {
+      ...result,
+      matches: result.matches.map((match) => ({
+        kind: match.kind,
+        name: match.name,
+        aliases: match.aliases,
+        deprecated: match.deprecated,
+        replacement: match.replacement,
+        exportPath: match.data.exportPath,
+        componentName: match.data.componentName,
+      })),
+    }
+  }
+  return 'guide' in result ? shapeComponent(result) : result
+}
+
+function componentText(component: ShortComponent): string {
+  const { manifest, guide, implementation, migrations, omitted } = component
+  const props = (manifest?.props ?? []).map(
+    (prop) =>
+      `- ${prop.name}${prop.required ? ' (required)' : ''}: ${
+        prop.values?.join(' | ') ?? prop.type
+      }${prop.default !== undefined ? ` = ${prop.default}` : ''}`
   )
-}
-
-function text(tool: Command['tool'], value: unknown): string {
-  const item = value as Json
-  if (tool === 'get' && item?.found) {
-    const manifest = (item.manifest ?? {}) as Json
-    const props = ((manifest.props as Json[] | undefined) ?? []).map(
-      (prop) =>
-        `- ${prop.name}${prop.required ? ' (required)' : ''}: ${
-          Array.isArray(prop.values)
-            ? (prop.values as unknown[]).join(' | ')
-            : prop.type
-        }${prop.default !== undefined ? ` = ${prop.default}` : ''}`
-    )
-    const guide = ((item.guide as Json[] | undefined) ?? []).map(
-      (section) => `## ${section.title}\n${section.body}`
-    )
-    const migrations = ((item.migrations as Json[] | undefined) ?? []).flatMap(
-      (row) => [
-        `- ${row.from} → ${
-          Object.entries((row.installed ?? {}) as Record<string, boolean>)
-            .map(([name, ok]) => (ok ? name : `${name} (not installed)`))
-            .join(', ') || '없음'
-        } (${row.kind})`,
-        ...((row.notOnWeb ?? []) as NotOnWeb[]).flatMap(
-          ({ message, webAlternatives }) => [
-            `  ${message}`,
-            ...webAlternatives.map(({ when, use }) => `  - ${when}: ${use}`),
-          ]
-        ),
-      ]
-    )
-    return [
-      `# ${item.name}${manifest.exportPath ? ` (${manifest.exportPath})` : ''}`,
-      ...(props.length > 0 ? ['## props', ...props] : []),
-      ...guide,
-      ...(item.implementation ? [String(item.implementation).trim()] : []),
-      ...(migrations.length > 0 ? ['## migrations', ...migrations] : []),
-      ...(item.guideStatus
-        ? ['The installed bezier-react ships no guide for this component.']
-        : []),
-      ...(item.omitted
-        ? [`Omitted sections: ${(item.omitted as string[]).join(', ')}`]
-        : []),
-    ].join('\n')
-  }
-  return JSON.stringify(item)
+  const rows = (migrations ?? []).flatMap((row) => [
+    `- ${row.from} → ${
+      Object.entries(row.installed)
+        .map(([name, ok]) => (ok ? name : `${name} (not installed)`))
+        .join(', ') || '없음'
+    } (${row.kind})`,
+    ...(row.notOnWeb ?? []).flatMap(({ message, webAlternatives }) => [
+      `  ${message}`,
+      ...(webAlternatives ?? []).map(({ when, use }) => `  - ${when}: ${use}`),
+    ]),
+  ])
+  return [
+    `# ${component.name}${manifest?.exportPath ? ` (${manifest.exportPath})` : ''}`,
+    ...(props.length > 0 ? ['## props', ...props] : []),
+    ...(guide ?? []).map(({ title, body }) => `## ${title}\n${body}`),
+    ...(implementation ? [implementation.trim()] : []),
+    ...(rows.length > 0 ? ['## migrations', ...rows] : []),
+    ...(component.guideStatus
+      ? ['The installed bezier-react ships no guide for this component.']
+      : []),
+    ...(omitted ? [`Omitted sections: ${omitted.join(', ')}`] : []),
+  ].join('\n')
 }
 
 export interface ShapeOptions {
@@ -177,19 +157,28 @@ export interface ShapeOptions {
 }
 
 export function render(
-  commands: Command[],
-  results: unknown[],
+  results: Result[],
   batch: boolean,
   options: ShapeOptions
 ): string {
   if (options.verbose) {
     return `${JSON.stringify(batch ? results : results[0], null, 2)}\n`
   }
-  const shaped = results.map((result, index) =>
-    pickFields(shapeOne(commands[index].tool, result), options.fields)
-  )
+  const keep = new Set(['found', 'name', 'query', ...options.fields])
+  const short = results.map((result) => {
+    const fields = Object.entries(prune(shapeOne(result)) as object)
+    return Object.fromEntries(
+      options.fields.length > 0
+        ? fields.filter(([key]) => keep.has(key))
+        : fields
+    )
+  })
   if (options.format === 'text') {
-    return `${shaped.map((value, index) => text(commands[index].tool, value)).join('\n\n---\n\n')}\n`
+    return `${short
+      .map((value, index) =>
+        'guide' in results[index] ? componentText(value) : JSON.stringify(value)
+      )
+      .join('\n\n---\n\n')}\n`
   }
-  return `${JSON.stringify(batch ? shaped : shaped[0])}\n`
+  return `${JSON.stringify(batch ? short : short[0])}\n`
 }

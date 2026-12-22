@@ -1,10 +1,10 @@
-import { componentFile, readShipped } from './guide.js'
+import { componentFile, readShipped, tableRows } from './guide.js'
 import type { BezierCatalog } from './types.js'
 
 /** The `| 검색어 | 모달, 다이얼로그, ... |` row of a shipped component guide. */
 function keywords(catalog: BezierCatalog, name: string) {
   const guide = readShipped(catalog, 'components', componentFile(name)) ?? ''
-  const row = guide.match(/^\| 검색어 \| (.*) \|$/m)?.[1] ?? ''
+  const row = tableRows(guide).find(([key]) => key === '검색어')?.[1] ?? ''
   return row
     .split(',')
     .map((word) => word.trim().toLocaleLowerCase('en-US'))

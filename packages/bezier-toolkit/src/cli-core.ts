@@ -144,19 +144,11 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
       return 1
     }
     const result = lookup(loaded.catalog, query)
+    const { packageTuple, cacheKey } = loaded.catalog
     io.stdout(
-      render(
-        [{ tool: 'search', query }],
-        [
-          {
-            ...result,
-            packageTuple: loaded.catalog.packageTuple,
-            cacheKey: loaded.catalog.cacheKey,
-          },
-        ],
-        false,
-        options
-      )
+      options.verbose
+        ? json({ ...result, packageTuple, cacheKey })
+        : render([result], false, options)
     )
     return result.found ? 0 : 2
   }
@@ -192,7 +184,7 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     const results = valid.map((parsedCommand) =>
       runCommand(loaded.catalog, parsedCommand)
     )
-    io.stdout(render(valid, results, batch, options))
+    io.stdout(render(results, batch, options))
     return results.every((result) => result.found) ? 0 : 2
   }
   // A follow-up command must read the same project and print the same shape.

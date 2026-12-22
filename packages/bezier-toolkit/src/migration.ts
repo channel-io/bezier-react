@@ -15,7 +15,7 @@ export interface Migration {
   source: 'llms/migrations.txt' | 'manifest'
 }
 
-export interface NotOnWeb {
+interface NotOnWeb {
   name: string
   message: string
   webAlternatives: { when: string; use: string }[]

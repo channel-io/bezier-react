@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import { lookup } from './lookup.js'
-import { findMigrations } from './migration.js'
+import { type Migration, findMigrations } from './migration.js'
 import { nearestNames } from './nearest.js'
 import type { BezierCatalog } from './types.js'
 
@@ -107,6 +107,27 @@ function componentDocs(catalog: BezierCatalog, name: string) {
 export const sectionNames = (catalog: BezierCatalog, name: string) =>
   componentDocs(catalog, name).sections
 
+export interface FoundComponent {
+  found: true
+  name: string
+  deprecated: boolean
+  replacement: string | null
+  manifest: Record<string, unknown> | null
+  guide: GuideSection[] | null
+  implementation: string | null
+  guideStatus: 'shipped' | 'not_shipped'
+  migrations: Migration[]
+  omitted: string[]
+}
+
+export interface MissingComponent {
+  found: false
+  query: string
+  candidates: string[]
+  migrations?: Migration[]
+  note: string
+}
+
 /**
  * One component. `sections` narrows the result to those sections, and
  * `omitted` names the ones left out, so a caller always sees what is missing.
@@ -115,7 +136,7 @@ export function getComponent(
   catalog: BezierCatalog,
   name: string,
   sections: string[] = []
-) {
+): FoundComponent | MissingComponent {
   const result = lookup(catalog, name)
   const entity =
     result.found && result.exact
@@ -124,7 +145,7 @@ export function getComponent(
   if (!entity) {
     const migrations = findMigrations(catalog, name)
     return {
-      found: false as const,
+      found: false,
       query: name,
       candidates: nearestNames(
         name,
@@ -145,7 +166,7 @@ export function getComponent(
   )
 
   return {
-    found: true as const,
+    found: true,
     name: entity.name,
     deprecated: entity.deprecated,
     replacement: entity.replacement,
@@ -153,7 +174,7 @@ export function getComponent(
     guide:
       docs.guide?.filter(({ title }) => shown.has(sectionSlug(title))) ?? null,
     implementation: shown.has('implementation') ? docs.implementation : null,
-    guideStatus: docs.guide ? ('shipped' as const) : ('not_shipped' as const),
+    guideStatus: docs.guide ? 'shipped' : 'not_shipped',
     migrations: findMigrations(catalog, entity.name),
     omitted: docs.sections.filter((section) => !shown.has(section)),
   }
