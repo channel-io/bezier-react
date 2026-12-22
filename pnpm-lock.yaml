@@ -535,8 +535,11 @@ importers:
         specifier: '>=0.58.0-next.0 <0.58.0 || 0.61.0 || >=0.62.0-next.0 <0.62.0'
         version: link:../bezier-icons
       '@channel.io/bezier-react':
-        specifier: ^4.0.0-next.17
+        specifier: ^4.0.0-next.18
         version: link:../bezier-react
+      '@channel.io/bezier-tokens':
+        specifier: ^1.0.0-next.6
+        version: link:../bezier-tokens
     devDependencies:
       '@types/node':
         specifier: ^22.10.2

@@ -1,19 +1,35 @@
 import { resolve } from 'node:path'
 
 import { loadInstalledCatalog } from './catalog.js'
+import { expandCommands, parseCommand, quote, runCommand } from './commands.js'
 import { inspectInstallation } from './doctor.js'
 import { lookup } from './lookup.js'
+import { firstPage } from './pages.js'
+import { type OutputFormat, type ShapeOptions, render } from './shape.js'
 
-const HELP = `Usage: bezier <command> [options]
+const HELP = `Collect every component and token the task needs first, then fetch them in one call:
+  bezier get Modal Button Tabs    bezier get-token surface text-neutral
+  bezier batch 'get Modal Button' 'get-token surface' 'migrate Banner'
+When the output ends with more bezier commands, run them all in parallel in one turn.
+
+Usage: bezier <command> [options]
 
 Commands:
-  lookup <query>  Search installed component, icon, and token manifests
-  doctor          Diagnose package, schema, Node, and lockfile compatibility
-  version         Print Toolkit and installed Bezier package versions
+  lookup <query>            Search installed component, icon, and token manifests
+  get <name...> [section...] Component API, design guide, and react guide, for one or more components
+  get-token <name...>       Resolve tokens; a miss lists real candidates
+  migrate <old name>        What replaces an old name, and whether it is installed
+  plan '<task>'             Pick the components a task sentence needs and return them all
+  batch '<cmd>' ...         Run several lookup/get/get-token/migrate/plan commands at once
+  doctor                    Diagnose package, schema, Node, and lockfile compatibility
+  version                   Print Toolkit and installed Bezier package versions
 
 Options:
-  --cwd <path>    Resolve packages from this consumer directory
-  --help          Show this help
+  --cwd <path>          Resolve packages from this consumer directory
+  --format json|text    Lookup output: one-line JSON (default) or text
+  --fields <a,b>        Keep only these top-level fields of each result
+  --verbose             Full, indented JSON with every field
+  --help                Show this help
 `
 
 export interface CliIo {
@@ -34,39 +50,68 @@ function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`
 }
 
-function parsedArguments(args: string[], defaultCwd: string) {
-  const cwdIndex = args.indexOf('--cwd')
-  if (cwdIndex === -1) return { cwd: resolve(defaultCwd), args }
-  const cwd = args[cwdIndex + 1]
-  if (!cwd) return { cwd: null, args }
+/**
+ * Removes `--flag value` (or a bare `--flag`) from args and returns its value.
+ * `parseArgs` from node:util does not fit: it reads a token name such as
+ * `--color-surface` as an option.
+ */
+function takeOption(args: string[], flag: string, hasValue = true) {
+  const index = args.indexOf(flag)
+  if (index === -1) return { value: null, args }
   return {
-    cwd: resolve(defaultCwd, cwd),
+    value: hasValue ? (args[index + 1] ?? '') : flag,
     args: args.filter(
-      (_, index) => index !== cwdIndex && index !== cwdIndex + 1
+      (_, at) => at !== index && !(hasValue && at === index + 1)
     ),
   }
 }
 
+function outputOptions(args: string[]) {
+  const format = takeOption(args, '--format')
+  const fields = takeOption(format.args, '--fields')
+  const verbose = takeOption(fields.args, '--verbose', false)
+  const value = format.value ?? 'json'
+  if (value !== 'json' && value !== 'text') return { options: null, args }
+  const options: ShapeOptions = {
+    format: value as OutputFormat,
+    fields: (fields.value ?? '')
+      .split(',')
+      .map((field) => field.trim())
+      .filter(Boolean),
+    verbose: verbose.value !== null,
+  }
+  return { options, args: verbose.args }
+}
+
 export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
-  const parsed = parsedArguments(rawArgs, io.cwd)
-  if (!parsed.cwd) {
+  const cwdOption = takeOption(rawArgs, '--cwd')
+  if (cwdOption.value === '') {
     io.stderr(json({ error: 'missing_cwd', message: '--cwd requires a path.' }))
     return 1
   }
-  const [command, ...args] = parsed.args
+  const cwd = resolve(io.cwd, cwdOption.value ?? '')
+  const output = outputOptions(cwdOption.args)
+  if (!output.options) {
+    io.stderr(
+      json({ error: 'invalid_format', message: '--format is json or text.' })
+    )
+    return 1
+  }
+  const options = output.options
+  const [command, ...args] = output.args
   if (!command || command === '--help' || command === 'help') {
     io.stdout(HELP)
     return 0
   }
 
   if (command === 'doctor') {
-    const report = inspectInstallation({ cwd: parsed.cwd })
+    const report = inspectInstallation({ cwd })
     io.stdout(json(report))
     return report.ok ? 0 : 1
   }
 
   if (command === 'version') {
-    const report = inspectInstallation({ cwd: parsed.cwd })
+    const report = inspectInstallation({ cwd })
     io.stdout(
       json({
         toolkit: report.toolkit,
@@ -91,22 +136,56 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
       )
       return 1
     }
-    const loaded = loadInstalledCatalog(parsed.cwd)
+    const loaded = loadInstalledCatalog(cwd)
     if (!loaded.ok) {
       io.stderr(json({ error: 'catalog_unavailable', issues: loaded.issues }))
       return 1
     }
     const result = lookup(loaded.catalog, query)
+    const { packageTuple, cacheKey } = loaded.catalog
     io.stdout(
-      json({
-        ...result,
-        packageTuple: loaded.catalog.packageTuple,
-        cacheKey: loaded.catalog.cacheKey,
-      })
+      options.verbose
+        ? json({ ...result, packageTuple, cacheKey })
+        : render([result], false, options)
     )
     return result.found ? 0 : 2
   }
 
-  io.stderr(json({ error: 'unknown_command', command }))
-  return 1
+  // `lookup` keeps its own output above; batch accepts it as an alias of search.
+  const parsedLines = (
+    command === 'batch'
+      ? args.map((line) => line.trim().split(/\s+/))
+      : [[command, ...args]]
+  ).map(([verb, ...rest]) =>
+    parseCommand([verb === 'lookup' ? 'search' : verb, ...rest])
+  )
+  if (parsedLines.length === 0 || parsedLines.some((line) => line === null)) {
+    io.stderr(json({ error: 'unknown_command', command }))
+    return 1
+  }
+  const loaded = loadInstalledCatalog(cwd)
+  if (!loaded.ok) {
+    io.stderr(json({ error: 'catalog_unavailable', issues: loaded.issues }))
+    return 1
+  }
+  const valid = expandCommands(
+    loaded.catalog,
+    parsedLines.flatMap((line) => line ?? [])
+  )
+  const batch = command === 'batch' || valid.length > 1
+  if (options.verbose) {
+    const results = valid.map((parsedCommand) =>
+      runCommand(loaded.catalog, parsedCommand)
+    )
+    io.stdout(render(results, batch, options))
+    return results.every((result) => result.found) ? 0 : 2
+  }
+  // A follow-up command must read the same project and print the same shape.
+  const flags = ['--cwd', '--format', '--fields']
+    .filter((flag) => rawArgs.includes(flag))
+    .map((flag) => ` ${flag} ${quote(takeOption(rawArgs, flag).value ?? '')}`)
+    .join('')
+  const page = firstPage(loaded.catalog, valid, batch, options, flags)
+  io.stdout(page.output)
+  return page.found ? 0 : 2
 }
