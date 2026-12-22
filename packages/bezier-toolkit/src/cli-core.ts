@@ -52,7 +52,11 @@ function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`
 }
 
-/** Removes `--flag value` (or a bare `--flag`) from args and returns its value. */
+/**
+ * Removes `--flag value` (or a bare `--flag`) from args and returns its value.
+ * `parseArgs` from node:util does not fit: it reads a token name such as
+ * `--color-surface` as an option.
+ */
 function takeOption(args: string[], flag: string, hasValue = true) {
   const index = args.indexOf(flag)
   if (index === -1) return { value: null, args }
@@ -81,26 +85,14 @@ function outputOptions(args: string[]) {
   return { options, args: verbose.args }
 }
 
-function parsedArguments(args: string[], defaultCwd: string) {
-  const cwdIndex = args.indexOf('--cwd')
-  if (cwdIndex === -1) return { cwd: resolve(defaultCwd), args }
-  const cwd = args[cwdIndex + 1]
-  if (!cwd) return { cwd: null, args }
-  return {
-    cwd: resolve(defaultCwd, cwd),
-    args: args.filter(
-      (_, index) => index !== cwdIndex && index !== cwdIndex + 1
-    ),
-  }
-}
-
 export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
-  const parsed = parsedArguments(rawArgs, io.cwd)
-  if (!parsed.cwd) {
+  const cwdOption = takeOption(rawArgs, '--cwd')
+  if (cwdOption.value === '') {
     io.stderr(json({ error: 'missing_cwd', message: '--cwd requires a path.' }))
     return 1
   }
-  const output = outputOptions(parsed.args)
+  const cwd = resolve(io.cwd, cwdOption.value ?? '')
+  const output = outputOptions(cwdOption.args)
   if (!output.options) {
     io.stderr(
       json({ error: 'invalid_format', message: '--format is json or text.' })
@@ -115,13 +107,13 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
   }
 
   if (command === 'doctor') {
-    const report = inspectInstallation({ cwd: parsed.cwd })
+    const report = inspectInstallation({ cwd })
     io.stdout(json(report))
     return report.ok ? 0 : 1
   }
 
   if (command === 'version') {
-    const report = inspectInstallation({ cwd: parsed.cwd })
+    const report = inspectInstallation({ cwd })
     io.stdout(
       json({
         toolkit: report.toolkit,
@@ -146,7 +138,7 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
       )
       return 1
     }
-    const loaded = loadInstalledCatalog(parsed.cwd)
+    const loaded = loadInstalledCatalog(cwd)
     if (!loaded.ok) {
       io.stderr(json({ error: 'catalog_unavailable', issues: loaded.issues }))
       return 1
@@ -170,7 +162,7 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
   }
 
   if (command === 'mcp') {
-    serveMcp(parsed.cwd)
+    serveMcp(cwd)
     return 0
   }
 
@@ -186,7 +178,7 @@ export function runCli(rawArgs: string[], io: CliIo = defaultIo()): number {
     io.stderr(json({ error: 'unknown_command', command }))
     return 1
   }
-  const loaded = loadInstalledCatalog(parsed.cwd)
+  const loaded = loadInstalledCatalog(cwd)
   if (!loaded.ok) {
     io.stderr(json({ error: 'catalog_unavailable', issues: loaded.issues }))
     return 1

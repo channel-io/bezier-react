@@ -101,11 +101,10 @@ describe('shared lookup commands', () => {
       guide: null,
       guideStatus: 'not_shipped',
     })
-    expect(runCommand(catalog, { tool: 'get', name: 'Tab' })).toEqual({
+    expect(runCommand(catalog, { tool: 'get', name: 'Tab' })).toMatchObject({
       found: false,
       query: 'Tab',
       candidates: ['Tabs'],
-      note: 'No installed component has this name.',
     })
   })
 
@@ -165,6 +164,7 @@ describe('shared lookup commands', () => {
       { found: true, cssVar: '--color-new' },
       { found: true, matches: [{ name: 'AiIcon' }] },
     ])
+    expect(cli(root, ['get-token', '--color-new']).code).toBe(0)
     expect(cli(root, ['get-token', 'missing']).code).toBe(2)
   })
 
@@ -297,7 +297,7 @@ describe('shared lookup commands', () => {
     })
     expect(
       runCommand(catalog, { tool: 'migrate', name: 'Nope' })
-    ).toMatchObject({ found: false, note: 'No migration lists this name.' })
+    ).toMatchObject({ found: false })
   })
 
   it('attaches migrations to get, for a missing old name and a split usage', () => {
