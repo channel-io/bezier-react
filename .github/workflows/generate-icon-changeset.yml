@@ -11,13 +11,15 @@ jobs:
   generate-svg:
     name: Generate changeset and PR description
     runs-on: ubuntu-latest-public
+    permissions:
+      contents: write
+      pull-requests: write
     env:
-      GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -36,7 +38,7 @@ jobs:
 
       - name: Add pr description
         run: |
-          node packages/bezier-icons/scripts/add-pr-description.js ${{ secrets.PERSONAL_ACCESS_TOKEN }} ${{ steps.pr.outputs.pull_request_number }}
+          node packages/bezier-icons/scripts/add-pr-description.js "$GH_TOKEN" ${{ steps.pr.outputs.pull_request_number }}
 
       - name: Add changeset
         run: |
