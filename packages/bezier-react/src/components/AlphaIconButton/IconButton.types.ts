@@ -57,6 +57,12 @@ interface IconButtonOwnProps {
   content: BezierIcon | ReactNode
 
   /**
+   * Shows a decorative chevron next to the main icon.
+   * Supply the button's accessible label and menu state separately.
+   */
+  dropdown?: 'chevron-small-down' | 'chevron-small-up'
+
+  /**
    * Shape of the button.
    * @default 'rectangle'
    */

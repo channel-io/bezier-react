@@ -40,6 +40,10 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     padding: 15px;
   }
 
+  &:where(.hasDropdown) {
+    width: auto;
+  }
+
   /* background-color */
   &:where(.variant-primary) {
     $background-color-by-color: (
@@ -267,6 +271,11 @@ $chromatic-colors: 'blue', 'red', 'green', 'cobalt', 'orange', 'pink', 'purple';
     &:where(.loading) {
       visibility: hidden;
     }
+  }
+
+  & :where(.DropdownIcon) {
+    flex-shrink: 0;
+    margin-inline-start: 4px;
   }
 
   & :where(.ButtonLoader) {
