@@ -1,5 +1,16 @@
 # @channel.io/bezier-icons
 
+## 0.66.0
+
+### Minor Changes
+
+- Update icons ([#3013](https://github.com/channel-io/bezier-react/pull/3013)) by @ch-devops-read
+
+  Added
+
+  - arrow-split.svg
+  - plus-minus.svg
+
 ## 0.65.0
 
 ### Minor Changes
