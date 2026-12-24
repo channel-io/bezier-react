@@ -9655,12 +9655,12 @@ __metadata:
   linkType: hard
 
 "effect@npm:^3.13.7":
-  version: 3.13.11
-  resolution: "effect@npm:3.13.11"
+  version: 3.22.6
+  resolution: "effect@npm:3.22.6"
   dependencies:
     "@standard-schema/spec": "npm:^1.0.0"
     fast-check: "npm:^3.23.1"
-  checksum: 10/b3dc823424a8ac64578cd73dd365c80dab1fa21d656849a994ccc3e8ba2632f811e515f28eaffed4b95e55e16ecb8a6339b96886c91c5ffaf6da1a67dc563280
+  checksum: 10/9359947fca733010a102d74a390470e0d629d67de5b4c5791f68268b2da04c254fd6a7a14473967a1c3f00a86701dbb17a396848e4f44edae30d98f64e914472
   languageName: node
   linkType: hard
 
