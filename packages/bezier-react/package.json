@@ -148,6 +148,6 @@
     "classnames": "^2.5.1",
     "react-textarea-autosize": "8.3.4",
     "ssr-window": "^4.0.2",
-    "uuid": "^11.0.3"
+    "uuid": "^14.0.0"
   }
 }
