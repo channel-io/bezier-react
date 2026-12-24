@@ -1,5 +1,12 @@
 # bezier-figma-plugin
 
+## 0.7.39
+
+### Patch Changes
+
+- Updated dependencies
+  - @channel.io/bezier-icons@0.66.0
+
 ## 0.7.38
 
 ### Patch Changes
