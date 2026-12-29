@@ -1,1 +1,7 @@
 # Maintainers
+
+# 워크플로와 그것이 부르는 액션은 이 레포의 책임자 · 백업이 승인한다(GitHub 저장소 권한 정책).
+# 그 밖의 파일은 오너를 두지 않는다.
+/.github/workflows/ @sni-J @danivelop
+/.github/actions/ @sni-J @danivelop
+/.github/CODEOWNERS @sni-J @danivelop
