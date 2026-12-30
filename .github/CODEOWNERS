@@ -1,1 +1,10 @@
 # Maintainers
+
+# 워크플로와 그것이 부르는 액션은 이 레포의 책임자 · 백업이 승인한다(GitHub 저장소 권한 정책).
+# 그 밖의 파일은 오너를 두지 않는다.
+/.github/workflows/ @sni-J @danivelop
+/.github/actions/ @sni-J @danivelop
+/.github/CODEOWNERS @sni-J @danivelop
+# gitleaks 설정(검사 예외 목록)도 같은 사람이 승인한다 — PR이 예외를 같이 넣어 검사를 피하지 못하게.
+/.gitleaks.toml @sni-J @danivelop
+/.gitleaksignore @sni-J @danivelop
