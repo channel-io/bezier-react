@@ -5,3 +5,6 @@
 /.github/workflows/ @sni-J @danivelop
 /.github/actions/ @sni-J @danivelop
 /.github/CODEOWNERS @sni-J @danivelop
+# gitleaks 설정(검사 예외 목록)도 같은 사람이 승인한다 — PR이 예외를 같이 넣어 검사를 피하지 못하게.
+/.gitleaks.toml @sni-J @danivelop
+/.gitleaksignore @sni-J @danivelop
