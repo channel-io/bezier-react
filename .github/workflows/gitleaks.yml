@@ -2,6 +2,8 @@ name: Gitleaks
 
 on:
   pull_request:
+    # edited: PR의 base 브랜치를 바꾸면 새 범위로 다시 검사한다(기본 셋만 두면 바꾸기 전 통과가 남는다).
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
